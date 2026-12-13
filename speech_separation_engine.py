@@ -1487,7 +1487,7 @@ class SpeechSeparationEngine:
                 sig_fwd[: int(nz[-1]) + 1].copy() if nz.size > 0 else sig_fwd.copy()
             )
 
-    def render_slide_1a(self) -> Figure:
+    def render_slide_1a(self, figsize: Tuple[float, float] = (10.5, 4.9)) -> Figure:
         active_mask = self.ft_active_mask
         f_probe = int(round(self.probe_freq_hz))
 
@@ -1507,7 +1507,7 @@ class SpeechSeparationEngine:
         sig_active = self.sig_row1_curr[: self.active_len_row1]
         y_amp = max(2.4, 1.15 * float(np.max(np.abs(sig_active))) + 0.05)
 
-        fig = Figure(figsize=(10.5, 4.9), constrained_layout=True)
+        fig = Figure(figsize=figsize, constrained_layout=True)
         ax1a = fig.add_subplot(2, 2, 1)
         ax1b = fig.add_subplot(2, 2, 2)
         ax2a = fig.add_subplot(2, 2, 3)
@@ -1892,10 +1892,10 @@ class SpeechSeparationEngine:
         if with_colorbar:
             fig.colorbar(im, ax=ax)
 
-    def render_slide_2(self) -> Tuple[Figure, str]:
+    def render_slide_2(self, figsize: Tuple[float, float] = (10.5, 4.9)) -> Tuple[Figure, str]:
         l_sig = len(self.sig_part2_curr)
         w_len = len(self.win_curr)
-        fig = Figure(figsize=(10.5, 4.9), constrained_layout=True)
+        fig = Figure(figsize=figsize, constrained_layout=True)
         ax_wave = fig.add_subplot(2, 2, 1)
         ax_slice_spec = fig.add_subplot(2, 2, 2)
         ax_windowed = fig.add_subplot(2, 2, 3)
@@ -2309,6 +2309,116 @@ class SpeechSeparationEngine:
         _style_highlight(ax_mix, self.is_highlighted("3b", "mix"))
         _style_highlight(ax_est, self.is_highlighted("3b", "est"))
         return fig
+
+    def render_mask_panels(
+        self, mode: str = "ibm", panel_figsize: Tuple[float, float] = (4.35, 2.25)
+    ) -> List[Tuple[str, bytes, Optional[np.ndarray]]]:
+        """Render the 4 mask-demo subplots individually as PNG bytes paired with audio."""
+        sel_t = self.sel_target_idx
+        duration = self.t3_duration
+        is_ibm = mode.lower() == "ibm"
+
+        def _fig_to_png(fig: Figure) -> bytes:
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=115)
+            return buf.getvalue()
+
+        # 1. Clean target spectrogram
+        fig_s = Figure(figsize=panel_figsize, constrained_layout=True)
+        ax_s = fig_s.add_subplot(1, 1, 1)
+        self._plot_spec_axes(
+            fig_s,
+            ax_s,
+            self.t_frames3,
+            self.f_hz3,
+            self.S3,
+            duration,
+            f"Clean Target |S| ({self.target_names[sel_t]})",
+        )
+
+        # 2. Noisy mixture spectrogram
+        fig_x = Figure(figsize=panel_figsize, constrained_layout=True)
+        ax_x = fig_x.add_subplot(1, 1, 1)
+        self._plot_spec_axes(
+            fig_x,
+            ax_x,
+            self.t_frames3,
+            self.f_hz3,
+            self.X3,
+            duration,
+            f"Mixture |X| (Input SNR = {self.in_snr_db:.1f} dB)",
+        )
+
+        # 3. Mask
+        fig_m = Figure(figsize=panel_figsize, constrained_layout=True)
+        ax_m = fig_m.add_subplot(1, 1, 1)
+        if is_ibm:
+            self._plot_heatmap(
+                fig_m,
+                ax_m,
+                self.t_frames3,
+                self.f_hz3,
+                self.IBM,
+                IBM_BINARY_CMAP,
+                vmin=0.0,
+                vmax=1.0,
+                with_colorbar=True,
+            )
+            ax_m.set_title(
+                f"IBM ∈ {{0,1}} (LC = {self.ibm_lc_db:.1f} dB, {100.0 * float(np.mean(self.IBM)):.1f}% kept)"
+            )
+        else:
+            self._plot_heatmap(
+                fig_m,
+                ax_m,
+                self.t_frames3,
+                self.f_hz3,
+                self.IRM,
+                PARULA_CMAP,
+                vmin=0.0,
+                vmax=1.0,
+                with_colorbar=True,
+            )
+            ax_m.set_title(
+                f"IRM ∈ [0,1] (β = {self.irm_beta:.2f}, mean = {float(np.mean(self.IRM)):.2f})"
+            )
+        ax_m.set_ylim(0.0, 4000.0)
+        ax_m.set_xlim(0.0, duration)
+        ax_m.set_xlabel("Time (s)")
+        ax_m.set_ylabel("Frequency (Hz)")
+
+        # 4. Separated estimate spectrogram
+        fig_e = Figure(figsize=panel_figsize, constrained_layout=True)
+        ax_e = fig_e.add_subplot(1, 1, 1)
+        if is_ibm:
+            self._plot_spec_axes(
+                fig_e,
+                ax_e,
+                self.t_frames3,
+                self.f_hz3,
+                self.Y_IBM,
+                duration,
+                f"IBM Separated |IBM · X| (Output SNR = {self.snr_ibm_db:.1f} dB)",
+            )
+            est_audio = self.t3_est_ibm
+        else:
+            self._plot_spec_axes(
+                fig_e,
+                ax_e,
+                self.t_frames3,
+                self.f_hz3,
+                self.Y_IRM,
+                duration,
+                f"IRM Separated |IRM · X| (Output SNR = {self.snr_irm_db:.1f} dB)",
+            )
+            est_audio = self.t3_est_irm
+
+        return [
+            ("clean", _fig_to_png(fig_s), self.t3_target),
+            ("mix", _fig_to_png(fig_x), self.t3_mixture),
+            ("mask", _fig_to_png(fig_m), None),
+            ("est", _fig_to_png(fig_e), est_audio),
+        ]
 
     def reset_blind_quiz(self, reshuffle: bool = False) -> None:
         if reshuffle:
