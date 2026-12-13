@@ -28,66 +28,71 @@
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 1 — Title: Introduce the talk, the roadmap (Motivation -> FT -> STFT -> IBM & IRM -> Results & Live Demo -> Outlook), and the primary paper (Wang et al., 2014)."
+        "speakerNotes": "Slide 1 / 17 — Title: Introduce supervised speech separation via time-frequency masking and the primary reference (Wang et al., 2014)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 2 — Motivation: Cocktail Party Problem. Single-microphone additive mixture x(t) = s(t) + n(t) is underdetermined."
+        "speakerNotes": "Slide 2 / 17 — Motivation: Cocktail Party Problem (Cherry, 1953) and the monaural additive mixture model x(t) = s(t) + n(t)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 3 — Demo 0 (Hearing the Problem): Play Clean Speech, Noise, and Noisy Mixture at +5, 0, or -5 dB SNR to hook the audience."
+        "speakerNotes": "Slide 3 / 17 — Scope & Oracle Assumption: Clarify we focus on signal-processing foundations and ideal training targets (IBM/IRM), leaving the DNN architecture out of scope. Clean s(t) and n(t) are known in our demos to illustrate the theoretical upper bound / training target."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 4 — Fourier Transform: Projecting onto complex exponentials separates overlapping time-domain signals by frequency."
+        "speakerNotes": "Slide 4 / 17 — Presentation Roadmap: Walk through FT -> STFT -> Time-Frequency Masking (general technique) -> IBM & IRM (two instances) -> Empirical Findings & Live Demo."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 5 — Demo 1a (FT Superposition & Probing): Compare Match (450 Hz) vs Mismatch (300 Hz) to show how FT probing works."
-      },
-      {
-        "type": "skip"
+        "speakerNotes": "Slide 5 / 17 — Fourier Transform: Continuous FT and Euler's decomposition e^{-j2pi ft} = cos(2pi ft) - j sin(2pi ft) explaining frequency probing."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 6 — Why Global FT Fails -> STFT: Speech is non-stationary; global |X(f)| is invariant to time shifts. Sliding window w[m - nH] recovers time-frequency structure."
+        "speakerNotes": "Slide 6 / 17 — Demo (FT Probing): Click 150 Hz, 450 Hz, 850 Hz, 3-Tone Mix, and Speech to display and match each signal; nudge probe_slider off-peak to show mismatch cancellation."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 7 — Demo 2 (STFT): Sweep window width (8 ms wideband -> 32 ms speech -> 128 ms narrowband) and step tau across the spectrogram."
+        "speakerNotes": "Slide 7 / 17 — Why Global FT Fails for Speech: Non-stationarity and time-shift invariance |X_shifted(f)| = |X(f)| discard when frequencies occur."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 8 — Time-Frequency Masking & Supervised Separation: Multiply mixture STFT by mask M(k,n), reconstruct with mixture phase. Distinguish oracle training target vs. DNN test-time prediction."
+        "speakerNotes": "Slide 8 / 17 — Short-Time Fourier Transform (STFT): Sliding Hann window w[m - nH], additive T-F bins X(k,n) = S(k,n) + N(k,n), and time-frequency resolution trade-off (20 ms window in Wang et al., 2014)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 9 — Ideal Binary Mask (IBM): Hard {0,1} decision based on local SNR >= LC. Preserves speech pattern (intelligibility) but introduces musical noise."
+        "speakerNotes": "Slide 9 / 17 — Demo (STFT): Compare 1 Sine Period, Paper Default (20 ms), and Full Clip (Centered) across 150 Hz, 450 Hz, 850 Hz, 3-Tone Mix, and Speech."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 10 — Demo 3a (IBM): Vary LC threshold and mixture SNR (+5, 0, -5 dB); play Clean, Mixture, and IBM Estimate."
+        "speakerNotes": "Slide 10 / 17 — Time-Frequency Masking & Supervised Separation: Masking as the general technique (IBM & IRM are two instances); explain that predicting M(k,n) from mixture features is what a DNN learns for practical separation."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 11 — Ideal Ratio Mask (IRM): Smooth [0,1] gain related to sqrt-Wiener (beta = 0.5). Reduces musical noise and estimation-error sensitivity."
+        "speakerNotes": "Slide 11 / 17 — Ideal Binary Mask (IBM): Local SNR and Eq. (2) hard {0,1} decision at LC = 0 dB; intelligibility gains vs. musical noise / dropout."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 12 — Demo 3b (IRM vs. IBM): Vary beta, compare IBM vs. IRM audio, and optionally run the Blind A/B Quiz."
+        "speakerNotes": "Slide 12 / 17 — Demo (IBM): Select Source/Noise, adjust Gain or click Max Noise (+18 dB), and use the click-to-play players for Clean, Mixture, and IBM Estimate."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 13 — Empirical Results (Wang et al., 2014): Masking targets (IRM, FFT-MASK) outperform direct spectral targets (FFT-MAG, GF-POW) across STOI, PESQ, and Target-SNR."
+        "speakerNotes": "Slide 13 / 17 — Ideal Ratio Mask (IRM): Eq. (3) smooth [0,1] gain, Wiener connection (beta = 0.5 = sqrt(Wiener)), and smoother attenuation."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 14 — Demo 4 (Live Microphone): Real-time overlap-add pipeline toggling live between IBM and IRM."
+        "speakerNotes": "Slide 14 / 17 — Demo (IRM): Same mixture controls and Max Noise (+18 dB) preset; use click-to-play players to hear IRM recover intelligible speech even under maxed-out noise."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 15 — Limitations, Future Work & Conclusion: Oracle targets, mixture phase limit -> Complex Ratio Masking (cIRM), and 3-point summary."
+        "speakerNotes": "Slide 15 / 17 — Empirical Findings: Connect Wang et al. (2014) DNN findings (STOI, PESQ, Target-based SNR) with our Max Noise (+18 dB) demo table where IRM keeps STOI 0.91 while IBM drops to 0.64-0.76 despite slightly higher clean-ref SNR."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 16 / 17 — Demo (Live Microphone): Real-time overlap-add streaming switching between IBM and IRM over injected noise."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 17 / 17 — Limitations, Future Work & Conclusion: Oracle target & mixture phase limitations -> Complex Ratio Masking (cIRM, Williamson et al., 2016) and 3-point summary."
       }
     ],
     "deck": {

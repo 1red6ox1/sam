@@ -1836,8 +1836,8 @@ class SpeechSeparationEngine:
         self.dur_part2_curr = l_sig / float(self.fs)
         self.t_part2_curr = np.arange(l_sig, dtype=np.float64) / float(self.fs)
 
-        w_len = max(32, min(l_sig, 2 * int(round((self.stft_win_ms / 1000.0) * self.fs / 2.0))))
-        self.hop_curr = min(256, max(8, int(round(w_len / 8.0))))
+        w_len = max(16, min(l_sig, 2 * int(round((self.stft_win_ms / 1000.0) * self.fs / 2.0))))
+        self.hop_curr = min(256, max(4, int(round(w_len / 8.0))))
         next_pow2 = 1 << (w_len - 1).bit_length()
         self.nfft_curr = max(512, next_pow2)
         self.win_curr = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(w_len) / float(w_len - 1))
@@ -1906,6 +1906,7 @@ class SpeechSeparationEngine:
 
         win_ms_actual = 1000.0 * w_len / float(self.fs)
         max_possible_ms = 1000.0 * l_sig / float(self.fs)
+        win_lbl = f"{win_ms_actual:.1f}" if win_ms_actual < 20.0 else f"{win_ms_actual:.0f}"
 
         frame_idx = int(np.argmin(np.abs(self.t_frames_curr - self.stft_tau_sec)))
         tau = float(self.t_frames_curr[frame_idx])
@@ -1947,7 +1948,7 @@ class SpeechSeparationEngine:
         ax_wave.set_xlim(0.0, self.dur_part2_curr)
         ax_wave.set_ylim(-peak_global, peak_global)
         ax_wave.set_title(
-            f"1. Signal x(t) with Sliding Hann Window (Width = {win_ms_actual:.0f} / {max_possible_ms:.0f} ms)"
+            f"1. Signal x(t) with Sliding Hann Window (Width = {win_lbl} / {max_possible_ms:.0f} ms)"
         )
         ax_wave.set_xlabel("Time (s)")
         ax_wave.set_ylabel("Amplitude")
@@ -2004,7 +2005,7 @@ class SpeechSeparationEngine:
         ax_spectrogram.set_ylim(0.0, 4000.0)
         ax_spectrogram.set_xlim(0.0, self.dur_part2_curr)
         ax_spectrogram.set_title(
-            f"4. 2D STFT Spectrogram — Window = {win_ms_actual:.0f} ms (Max = {max_possible_ms:.0f} ms)"
+            f"4. 2D STFT Spectrogram — Window = {win_lbl} ms (Max = {max_possible_ms:.0f} ms)"
         )
         ax_spectrogram.set_xlabel("Time (s)")
         ax_spectrogram.set_ylabel("Frequency (Hz)")
@@ -2021,7 +2022,7 @@ class SpeechSeparationEngine:
             regime_str = "Balanced Speech STFT"
 
         info_str = (
-            f"Window: {win_ms_actual:.0f} / {max_possible_ms:.0f} ms | Δf ≈ {self.fs / w_len:.1f} Hz | "
+            f"Window: {win_lbl} / {max_possible_ms:.0f} ms | Δf ≈ {self.fs / w_len:.1f} Hz | "
             f"Frame {frame_idx + 1}/{len(self.t_frames_curr)} (τ = {tau:.2f} s) | Regime: {regime_str}"
         )
         return fig, info_str
@@ -2102,8 +2103,8 @@ class SpeechSeparationEngine:
             f"(Gain: {self.snr_ibm_db - self.in_snr_db:+.1f} dB)"
         )
         self.status_irm_text = (
-            f"In SNR: {self.in_snr_db:.1f} dB | IBM: {self.snr_ibm_db:.1f} dB | "
-            f"IRM: {self.snr_irm_db:.1f} dB ({self.snr_irm_db - self.snr_ibm_db:+.2f} dB vs IBM)"
+            f"Input SNR: {self.in_snr_db:.1f} dB  |  IRM Output SNR: {self.snr_irm_db:.1f} dB  "
+            f"(Gain: {self.snr_irm_db - self.in_snr_db:+.1f} dB)"
         )
 
     def render_slide_0(self) -> Tuple[Figure, str]:
@@ -2282,8 +2283,7 @@ class SpeechSeparationEngine:
             self.f_hz3,
             self.Y_IRM,
             duration,
-            f"IRM Separated Spectrogram |IRM · X| (Output SNR = {self.snr_irm_db:.1f} dB, "
-            f"{self.snr_irm_db - self.snr_ibm_db:+.2f} dB vs IBM)",
+            f"IRM Separated Spectrogram |IRM · X| (Output SNR = {self.snr_irm_db:.1f} dB)",
         )
         self._plot_heatmap(
             fig,
