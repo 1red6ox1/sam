@@ -1,0 +1,98 @@
+{
+  "type": "slides",
+  "data": {
+    "cells": [
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 1 — Title: Introduce the talk, the roadmap (Motivation -> FT -> STFT -> IBM & IRM -> Results & Live Demo -> Outlook), and the primary paper (Wang et al., 2014)."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 2 — Motivation: Cocktail Party Problem. Single-microphone additive mixture x(t) = s(t) + n(t) is underdetermined."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 3 — Demo 0 (Hearing the Problem): Play Clean Speech, Noise, and Noisy Mixture at +5, 0, or -5 dB SNR to hook the audience."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 4 — Fourier Transform: Projecting onto complex exponentials separates overlapping time-domain signals by frequency."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 5 — Demo 1a (FT Superposition & Probing): Compare Match (450 Hz) vs Mismatch (300 Hz) to show how FT probing works."
+      },
+      {
+        "type": "skip"
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 6 — Why Global FT Fails -> STFT: Speech is non-stationary; global |X(f)| is invariant to time shifts. Sliding window w[m - nH] recovers time-frequency structure."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 7 — Demo 2 (STFT): Sweep window width (8 ms wideband -> 32 ms speech -> 128 ms narrowband) and step tau across the spectrogram."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 8 — Time-Frequency Masking & Supervised Separation: Multiply mixture STFT by mask M(k,n), reconstruct with mixture phase. Distinguish oracle training target vs. DNN test-time prediction."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 9 — Ideal Binary Mask (IBM): Hard {0,1} decision based on local SNR >= LC. Preserves speech pattern (intelligibility) but introduces musical noise."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 10 — Demo 3a (IBM): Vary LC threshold and mixture SNR (+5, 0, -5 dB); play Clean, Mixture, and IBM Estimate."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 11 — Ideal Ratio Mask (IRM): Smooth [0,1] gain related to sqrt-Wiener (beta = 0.5). Reduces musical noise and estimation-error sensitivity."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 12 — Demo 3b (IRM vs. IBM): Vary beta, compare IBM vs. IRM audio, and optionally run the Blind A/B Quiz."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 13 — Empirical Results (Wang et al., 2014): Masking targets (IRM, FFT-MASK) outperform direct spectral targets (FFT-MAG, GF-POW) across STOI, PESQ, and Target-SNR."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 14 — Demo 4 (Live Microphone): Real-time overlap-add pipeline toggling live between IBM and IRM."
+      },
+      {
+        "type": "slide",
+        "speakerNotes": "Slide 15 — Limitations, Future Work & Conclusion: Oracle targets, mixture phase limit -> Complex Ratio Masking (cIRM), and 3-point summary."
+      }
+    ],
+    "deck": {
+      "transition": "slide",
+      "verticalAlign": "top"
+    }
+  }
+}
