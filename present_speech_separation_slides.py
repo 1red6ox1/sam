@@ -56,7 +56,8 @@ def _():
             [True, True, True, False, False],
             450.0,
             0,
-        )
+        ),
+        allow_self_loops=True,
     )
     get_stft_preset, set_stft_preset = mo.state(
         (
@@ -64,7 +65,8 @@ def _():
             20.0,
             0.55,
             0,
-        )
+        ),
+        allow_self_loops=True,
     )
     get_ui_bump, set_ui_bump = mo.state(0)
 
@@ -288,12 +290,9 @@ def _():
     </html>"""
         return mo.iframe(doc, width="100%", height=f"{height_px}px")
 
-    def status_dot(active: bool) -> str:
-        return "🟢" if active else "⚪"
-
     def fig_to_img(fig, max_height_px: int = 565):
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", dpi=130)
+        fig.savefig(buf, format="png", dpi=200)
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return mo.Html(
             f'<img src="data:image/png;base64,{b64}" '
@@ -330,54 +329,72 @@ def _():
         flex-direction: column !important;
       }
       .mo-slides-theme .mo-slide-content h2 {
-        margin: 0.4rem 0 0.9rem 0 !important;
-        font-size: 1.95rem !important;
-        line-height: 1.24 !important;
+        margin: 0.3rem 0 0.85rem 0 !important;
+        font-size: 2.25rem !important;
+        line-height: 1.22 !important;
       }
       .mo-slides-theme .mo-slide-content h3 {
-        margin: 0.05rem 0 0.3rem 0 !important;
-        font-size: 1.26rem !important;
+        margin: 0.05rem 0 0.25rem 0 !important;
+        font-size: 1.32rem !important;
         line-height: 1.2 !important;
       }
       .mo-slides-theme .mo-slide-content p,
       .mo-slides-theme .mo-slide-content li {
-        margin-top: 0.42rem !important;
-        margin-bottom: 0.42rem !important;
-        font-size: 1.20rem !important;
-        line-height: 1.50 !important;
+        margin-top: 0.38rem !important;
+        margin-bottom: 0.38rem !important;
+        font-size: 1.42rem !important;
+        line-height: 1.46 !important;
       }
       .mo-slides-theme .mo-slide-content ul,
       .mo-slides-theme .mo-slide-content ol {
-        margin-top: 0.25rem !important;
-        margin-bottom: 0.45rem !important;
+        margin-top: 0.2rem !important;
+        margin-bottom: 0.4rem !important;
       }
       .mo-slides-theme .mo-slide-content .katex-display {
-        margin: 0.8rem 0 !important;
-        font-size: 1.16em !important;
+        margin: 0.72rem 0 !important;
+        font-size: 1.24em !important;
       }
       .mo-slides-theme .mo-slide-content table {
-        margin: 0.55rem 0 !important;
-        font-size: 0.95rem !important;
+        margin: 0.45rem 0 !important;
+        font-size: 0.96rem !important;
       }
       .mo-slides-theme .mo-slide-content th,
       .mo-slides-theme .mo-slide-content td {
-        padding: 0.36rem 0.62rem !important;
+        padding: 0.34rem 0.6rem !important;
+      }
+      .mo-slides-theme .sam-compact-slide h2 {
+        font-size: 1.95rem !important;
+        margin: 0.2rem 0 0.6rem 0 !important;
+      }
+      .mo-slides-theme .sam-compact-slide p,
+      .mo-slides-theme .sam-compact-slide li {
+        font-size: 1.18rem !important;
+        line-height: 1.42 !important;
+        margin-top: 0.28rem !important;
+        margin-bottom: 0.28rem !important;
       }
     </style>
     """
 
-    def slide_frame(section: str, slide_num: int, content, refs: str = ""):
+    def slide_frame(
+        section: str, slide_num: int, content, refs: str = "", compact: bool = False
+    ):
         header = mo.Html(
             f"""{_SLIDE_CSS}
             <div style="display:flex;justify-content:space-between;align-items:center;
                         border-bottom:1px solid #d8dee9;padding:0 0 5px 0;margin-bottom:4px;
-                        font-size:0.84rem;color:#4c566a;letter-spacing:0.04em;flex-shrink:0;">
+                        font-size:0.86rem;color:#4c566a;letter-spacing:0.04em;flex-shrink:0;">
                 <span style="font-weight:600;text-transform:uppercase;">{section}</span>
                 <span style="font-weight:600;font-variant-numeric:tabular-nums;">{slide_num} / {TOTAL_SLIDES}</span>
             </div>
             """
         )
-        top_group = mo.vstack([header, content], gap=0.18).style(
+        body_el = (
+            mo.vstack([content]).style({"flex": "1 1 0%", "min-height": "0"})
+            if not compact
+            else mo.Html(f'<div class="sam-compact-slide">{content.text}</div>')
+        )
+        top_group = mo.vstack([header, body_el], gap=0.18).style(
             {
                 "flex": "1 1 0%",
                 "min-height": "0",
@@ -389,7 +406,7 @@ def _():
         footer_html = (
             f"""
             <div style="border-top:1px solid #d8dee9;padding:7px 68px 2px 0;flex-shrink:0;
-                        font-size:0.82rem;line-height:1.36;color:#5c6773;">
+                        font-size:0.86rem;line-height:1.36;color:#5c6773;">
                 {refs}
             </div>
             """
@@ -430,7 +447,6 @@ def _():
         set_shared_preset,
         set_stft_preset,
         slide_frame,
-        status_dot,
         toggle_mask,
     )
 
@@ -520,59 +536,28 @@ def _(engine, shared_gain_slider, shared_noise_menu, shared_target_menu):
 
 
 @app.cell
-def _(mo, next_seq, set_ft_state, toggle_mask):
-    btn_ft_tog_150 = mo.ui.button(
-        label="150 Hz",
-        on_click=lambda _: set_ft_state(
-            lambda prev: (toggle_mask(prev[0], 0), prev[1], next_seq())
-        ),
-    )
+def _(mo, next_seq, set_ft_state):
     btn_ft_match_150 = mo.ui.button(
         label="Match",
         on_click=lambda _: set_ft_state(lambda prev: (prev[0], 150.0, next_seq())),
-    )
-
-    btn_ft_tog_450 = mo.ui.button(
-        label="450 Hz",
-        on_click=lambda _: set_ft_state(
-            lambda prev: (toggle_mask(prev[0], 1), prev[1], next_seq())
-        ),
     )
     btn_ft_match_450 = mo.ui.button(
         label="Match",
         on_click=lambda _: set_ft_state(lambda prev: (prev[0], 450.0, next_seq())),
     )
-
-    btn_ft_tog_850 = mo.ui.button(
-        label="850 Hz",
-        on_click=lambda _: set_ft_state(
-            lambda prev: (toggle_mask(prev[0], 2), prev[1], next_seq())
-        ),
-    )
     btn_ft_match_850 = mo.ui.button(
         label="Match",
         on_click=lambda _: set_ft_state(lambda prev: (prev[0], 850.0, next_seq())),
-    )
-
-    btn_ft_tog_speech = mo.ui.button(
-        label="Speech",
-        on_click=lambda _: set_ft_state(
-            lambda prev: (toggle_mask(prev[0], 3), prev[1], next_seq())
-        ),
     )
     return (
         btn_ft_match_150,
         btn_ft_match_450,
         btn_ft_match_850,
-        btn_ft_tog_150,
-        btn_ft_tog_450,
-        btn_ft_tog_850,
-        btn_ft_tog_speech,
     )
 
 
 @app.cell
-def _(get_ft_state, mo):
+def _(get_ft_state, mo, next_seq, set_ft_state, toggle_mask):
     ft_active_mask, _ft_probe, _ = get_ft_state()
     probe_slider = mo.ui.slider(
         start=50,
@@ -583,11 +568,47 @@ def _(get_ft_state, mo):
         show_value=True,
         full_width=True,
     )
-    return ft_active_mask, probe_slider
+    btn_ft_tog_150 = mo.ui.button(
+        label="150 Hz",
+        kind="success" if ft_active_mask[0] else "neutral",
+        on_click=lambda _: set_ft_state(
+            lambda prev: (toggle_mask(prev[0], 0), prev[1], next_seq())
+        ),
+    )
+    btn_ft_tog_450 = mo.ui.button(
+        label="450 Hz",
+        kind="success" if ft_active_mask[1] else "neutral",
+        on_click=lambda _: set_ft_state(
+            lambda prev: (toggle_mask(prev[0], 1), prev[1], next_seq())
+        ),
+    )
+    btn_ft_tog_850 = mo.ui.button(
+        label="850 Hz",
+        kind="success" if ft_active_mask[2] else "neutral",
+        on_click=lambda _: set_ft_state(
+            lambda prev: (toggle_mask(prev[0], 2), prev[1], next_seq())
+        ),
+    )
+    btn_ft_tog_speech = mo.ui.button(
+        label="Speech",
+        kind="success" if ft_active_mask[3] else "neutral",
+        on_click=lambda _: set_ft_state(
+            lambda prev: (toggle_mask(prev[0], 3), prev[1], next_seq())
+        ),
+        full_width=True,
+    )
+    return (
+        btn_ft_tog_150,
+        btn_ft_tog_450,
+        btn_ft_tog_850,
+        btn_ft_tog_speech,
+        ft_active_mask,
+        probe_slider,
+    )
 
 
 @app.cell
-def _(engine, mo, next_seq, set_stft_preset, toggle_mask):
+def _(engine, mo, next_seq, set_stft_preset):
     btn_stft_preset_period = mo.ui.button(
         label="1 Period (150 Hz)",
         on_click=lambda _: set_stft_preset(
@@ -615,44 +636,23 @@ def _(engine, mo, next_seq, set_stft_preset, toggle_mask):
         on_click=_apply_full_clip,
         full_width=True,
     )
-
-    btn_stft_tog_150 = mo.ui.button(
-        label="150 Hz",
-        on_click=lambda _: set_stft_preset(
-            lambda prev: (toggle_mask(prev[0], 0), prev[1], prev[2], next_seq())
-        ),
-    )
-    btn_stft_tog_450 = mo.ui.button(
-        label="450 Hz",
-        on_click=lambda _: set_stft_preset(
-            lambda prev: (toggle_mask(prev[0], 1), prev[1], prev[2], next_seq())
-        ),
-    )
-    btn_stft_tog_850 = mo.ui.button(
-        label="850 Hz",
-        on_click=lambda _: set_stft_preset(
-            lambda prev: (toggle_mask(prev[0], 2), prev[1], prev[2], next_seq())
-        ),
-    )
-    btn_stft_tog_speech = mo.ui.button(
-        label="Speech",
-        on_click=lambda _: set_stft_preset(
-            lambda prev: (toggle_mask(prev[0], 3), prev[1], prev[2], next_seq())
-        ),
-    )
     return (
         btn_stft_preset_full,
         btn_stft_preset_paper,
         btn_stft_preset_period,
-        btn_stft_tog_150,
-        btn_stft_tog_450,
-        btn_stft_tog_850,
-        btn_stft_tog_speech,
     )
 
 
 @app.cell
-def _(engine, get_stft_preset, mo, shared_state_token):
+def _(
+    engine,
+    get_stft_preset,
+    mo,
+    next_seq,
+    set_stft_preset,
+    shared_state_token,
+    toggle_mask,
+):
     _ = shared_state_token
     stft_active_mask, _win_ms, _tau_sec, _ = get_stft_preset()
 
@@ -678,6 +678,39 @@ def _(engine, get_stft_preset, mo, shared_state_token):
         full_width=True,
     )
 
+    btn_stft_tog_150 = mo.ui.button(
+        label="150 Hz",
+        kind="success" if stft_active_mask[0] else "neutral",
+        on_click=lambda _: set_stft_preset(
+            lambda prev: (toggle_mask(prev[0], 0), prev[1], prev[2], next_seq())
+        ),
+        full_width=True,
+    )
+    btn_stft_tog_450 = mo.ui.button(
+        label="450 Hz",
+        kind="success" if stft_active_mask[1] else "neutral",
+        on_click=lambda _: set_stft_preset(
+            lambda prev: (toggle_mask(prev[0], 1), prev[1], prev[2], next_seq())
+        ),
+        full_width=True,
+    )
+    btn_stft_tog_850 = mo.ui.button(
+        label="850 Hz",
+        kind="success" if stft_active_mask[2] else "neutral",
+        on_click=lambda _: set_stft_preset(
+            lambda prev: (toggle_mask(prev[0], 2), prev[1], prev[2], next_seq())
+        ),
+        full_width=True,
+    )
+    btn_stft_tog_speech = mo.ui.button(
+        label="Speech",
+        kind="success" if stft_active_mask[3] else "neutral",
+        on_click=lambda _: set_stft_preset(
+            lambda prev: (toggle_mask(prev[0], 3), prev[1], prev[2], next_seq())
+        ),
+        full_width=True,
+    )
+
     threshold_slider = mo.ui.slider(
         start=-12.0,
         stop=12.0,
@@ -698,6 +731,10 @@ def _(engine, get_stft_preset, mo, shared_state_token):
     )
     return (
         beta_slider,
+        btn_stft_tog_150,
+        btn_stft_tog_450,
+        btn_stft_tog_850,
+        btn_stft_tog_speech,
         stft_active_mask,
         tau_slider,
         threshold_slider,
@@ -713,11 +750,11 @@ def _(mo, slide_frame):
         mo.Html(
             """
             <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-                        padding:155px 8px 0 8px;">
-                <h1 style="font-size:2.75rem;line-height:1.18;margin-bottom:0.9rem;">
+                        padding:150px 8px 0 8px;">
+                <h1 style="font-size:3.05rem;line-height:1.18;margin-bottom:0.9rem;">
                     Supervised Speech Separation via Time-Frequency Masking
                 </h1>
-                <h3 style="font-weight:400;color:#4c566a;font-size:1.45rem;margin:0;">
+                <h3 style="font-weight:400;color:#4c566a;font-size:1.58rem;margin:0;">
                     From Fourier Analysis to Ideal Binary &amp; Ratio Masks (IBM &amp; IRM)
                 </h3>
             </div>
@@ -807,7 +844,7 @@ def _(mo, slide_frame):
         5,
         mo.md(
             """
-            ## The Fourier Transform (FT): Seeing Frequencies
+            ## The Fourier Transformation (FT): Seeing Frequencies
 
             - **Core idea:** Project $x(t)$ onto complex exponentials to measure how much energy is present at each frequency $f$<sup>1</sup>:
               $$X(f) = \\int_{-\\infty}^{\\infty} x(t)\\, e^{-j 2\\pi f t}\\, dt$$
@@ -840,7 +877,6 @@ def _(
     probe_slider,
     shared_state_token,
     slide_frame,
-    status_dot,
 ):
     _ = (shared_state_token, get_ui_bump())
     engine.compute_ft_signals(
@@ -866,32 +902,27 @@ def _(
             _play_1a,
             mo.md("**Signals & Match**"),
             mo.hstack(
-                [mo.md(status_dot(ft_active_mask[0])), btn_ft_tog_150, btn_ft_match_150],
+                [btn_ft_tog_150, btn_ft_match_150],
                 align="center",
-                justify="start",
-                gap=0.2,
+                justify="space-between",
+                gap=0.25,
             ),
             mo.hstack(
-                [mo.md(status_dot(ft_active_mask[1])), btn_ft_tog_450, btn_ft_match_450],
+                [btn_ft_tog_450, btn_ft_match_450],
                 align="center",
-                justify="start",
-                gap=0.2,
+                justify="space-between",
+                gap=0.25,
             ),
             mo.hstack(
-                [mo.md(status_dot(ft_active_mask[2])), btn_ft_tog_850, btn_ft_match_850],
+                [btn_ft_tog_850, btn_ft_match_850],
                 align="center",
-                justify="start",
-                gap=0.2,
+                justify="space-between",
+                gap=0.25,
             ),
-            mo.hstack(
-                [mo.md(status_dot(ft_active_mask[3])), btn_ft_tog_speech],
-                align="center",
-                justify="start",
-                gap=0.2,
-            ),
+            btn_ft_tog_speech,
         ],
-        gap=0.22,
-    ).style({"font-size": "0.80rem"})
+        gap=0.28,
+    ).style({"font-size": "0.84rem"})
 
     slide_6_ft_demo = slide_frame(
         "Fourier Analysis",
@@ -899,7 +930,7 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: FT Superposition & Frequency Probing"),
-                mo.hstack([_left_1a, _sidebar_1a], widths=[4.6, 1], align="stretch", gap=0.45).style(
+                mo.hstack([_left_1a, _sidebar_1a], widths=[4.8, 1], align="stretch", gap=0.45).style(
                     {"flex": "1 1 0%", "min-height": "0", "overflow": "hidden"}
                 ),
             ],
@@ -937,12 +968,12 @@ def _(mo, slide_frame):
         8,
         mo.md(
             """
-            ## Short-Time Fourier Transform (STFT)
+            ## Short-Time Fourier Transformation (STFT)
 
-            - **Solution:** Multiply $x[m]$ by a **sliding window** $w[m - nH]$ and take the local DFT per frame<sup>1,2</sup>:
-              $$X(k, n) = \\sum_{m} x[m]\\, w[m - nH]\\, e^{-j 2\\pi k m / N}$$
-            - **Time-frequency (T-F) grid:** Each bin $(k, n)$ localizes energy in both frequency index $k$ and time frame $n$
-            - **Linearity:** The additive mixture remains additive in every T-F bin<sup>3</sup>:
+            - **Windowing:** Introduce a localized window function $w(t)$ (non-zero only on a short interval of width $L$, zero outside); shifting it to center $\\tau$ isolates $x(t)\\,w(t - \\tau)$<sup>1,2</sup>
+            - **Local FT at time $\\tau$:** Applying the Fourier Transformation to each windowed slice yields the STFT<sup>1,2</sup>:
+              $$X(\\tau, f) = \\int_{-\\infty}^{\\infty} x(t)\\, w(t - \\tau)\\, e^{-j 2\\pi f t}\\, dt$$
+            - **Discrete time-frequency (T-F) grid:** Evaluated on discrete frequency bins $k$ and time frames $n$, our mixture $x(t) = s(t) + n(t)$ carries directly into each T-F bin<sup>3</sup>:
               $$X(k, n) = S(k, n) + N(k, n)$$
             """
         ),
@@ -964,11 +995,12 @@ def _(mo, slide_frame):
             """
             ## STFT: Time-Frequency Resolution Trade-Off
 
-            - **Resolution trade-off**<sup>1</sup>: Window length $L$ trades time precision against frequency precision:
-              - **Short window** $\\to$ sharp time localization, blurry frequency ($\\Delta f \\propto 1/L$)
-              - **Long window** $\\to$ sharp frequency resolution, blurry time (approaching global FT)
-            - **Choice of window - Hann window**<sup>1,2</sup>: Smoothly tapers frame edges to zero, suppressing spectral leakage compared to a hard rectangular cut
-            - **Speech sweet spot:** **$20\\text{ ms}$ window** with $10\\text{ ms}$ frame shift (Wang et al., 2014)<sup>3</sup>
+            - **Window length $L$** trades time precision against frequency precision<sup>1</sup>:
+              - **Short $L$** $\\to$ sharp time localization, blurry frequency ($\\Delta f \\propto 1/L$)
+              - **Long $L$** $\\to$ sharp frequency resolution, blurry time (approaching global FT)
+            - **Choice of window - Hann window** (smoothly tapers edges to zero, suppressing spectral leakage)<sup>1,2</sup>:
+              $$w(t) = \\begin{cases} \\tfrac{1}{2}\\left(1 + \\cos\\!\\left(\\frac{2\\pi t}{L}\\right)\\right), & |t| \\le \\frac{L}{2} \\\\ 0, & \\text{otherwise} \\end{cases}$$
+            - **Speech sweet spot:** **$L = 20\\text{ ms}$** with $10\\text{ ms}$ frame shift (Wang et al., 2014)<sup>3</sup>
             """
         ),
         refs=(
@@ -996,7 +1028,6 @@ def _(
     play_button_widget,
     shared_state_token,
     slide_frame,
-    status_dot,
     stft_active_mask,
     tau_slider,
     win_slider,
@@ -1008,8 +1039,8 @@ def _(
         win_ms=float(win_slider.value),
         tau_sec=float(tau_slider.value),
     )
-    _fig_2_raw, _ = engine.render_slide_2(figsize=(9.0, 4.65))
-    fig_2 = fig_to_img(_fig_2_raw, max_height_px=565)
+    _fig_2_raw, _ = engine.render_slide_2(figsize=(9.2, 4.35))
+    fig_2 = fig_to_img(_fig_2_raw, max_height_px=505)
     _play_sig2 = play_button_widget(
         engine.sig_part2_curr,
         engine.fs,
@@ -1017,41 +1048,26 @@ def _(
         height_px=34,
     )
 
+    _sliders_2 = mo.hstack([win_slider, tau_slider], widths="equal", gap=0.8)
+    _left_2 = mo.vstack([fig_2, _sliders_2], gap=0.15).style(
+        {"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}
+    )
+
     _sidebar_2 = mo.vstack(
         [
-            win_slider,
-            tau_slider,
+            _play_sig2,
             mo.md("**Presets**"),
             btn_stft_preset_period,
             btn_stft_preset_paper,
             btn_stft_preset_full,
             mo.md("**Signals**"),
-            mo.hstack(
-                [
-                    mo.md(status_dot(stft_active_mask[0])),
-                    btn_stft_tog_150,
-                    mo.md(status_dot(stft_active_mask[1])),
-                    btn_stft_tog_450,
-                ],
-                align="center",
-                justify="start",
-                gap=0.2,
-            ),
-            mo.hstack(
-                [
-                    mo.md(status_dot(stft_active_mask[2])),
-                    btn_stft_tog_850,
-                    mo.md(status_dot(stft_active_mask[3])),
-                    btn_stft_tog_speech,
-                ],
-                align="center",
-                justify="start",
-                gap=0.2,
-            ),
-            _play_sig2,
+            btn_stft_tog_150,
+            btn_stft_tog_450,
+            btn_stft_tog_850,
+            btn_stft_tog_speech,
         ],
-        gap=0.15,
-    ).style({"font-size": "0.80rem"})
+        gap=0.22,
+    ).style({"font-size": "0.84rem"})
 
     slide_10_stft_demo = slide_frame(
         "Time-Frequency Representation",
@@ -1059,7 +1075,7 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: STFT Sliding Window & T-F Resolution"),
-                mo.hstack([fig_2, _sidebar_2], widths=[3.6, 1], align="stretch", gap=0.45).style(
+                mo.hstack([_left_2, _sidebar_2], widths=[4.6, 1], align="stretch", gap=0.45).style(
                     {"flex": "1 1 0%", "min-height": "0", "overflow": "hidden"}
                 ),
             ],
@@ -1079,7 +1095,7 @@ def _(mo, slide_frame):
             ## Time-Frequency Masking & Supervised Separation
 
             - **Masking concept (CASA)**<sup>1</sup>: Weight each noisy T-F bin $X(k,n) = |X(k,n)| e^{j\\angle X(k,n)}$ by a real-valued mask $M(k,n) \\ge 0$<sup>2</sup>:
-              $$\\hat{S}(k, n) = M(k, n) \\cdot |X(k, n)|\\, e^{j\\angle X(k, n)}, \\qquad \\hat{s}[m] = \\mathrm{iSTFT}\\!\\left(\\hat{S}(k, n)\\right)$$
+              $$\\hat{S}(k, n) = M(k, n) \\cdot |X(k, n)|\\, e^{j\\angle X(k, n)}, \\qquad \\hat{s}(t) = \\mathrm{iSTFT}\\!\\left(\\hat{S}(k, n)\\right)$$
               The mask scales **magnitude** only while retaining the **mixture phase** $\\angle X(k,n)$, followed by overlap-add inverse STFT<sup>2</sup>
             - **Bridge to practical separation (Supervised Learning)**<sup>2</sup>:
               - During **training**, clean $S$ and $N$ define the ideal target mask $M(k,n)$
@@ -1276,6 +1292,7 @@ def _(mo, slide_frame):
             "<sup>1</sup> C. H. Taal et al. (2011), IEEE TASLP 19(7), 2125–2136 (STOI ∈ [0, 1]). &nbsp;"
             "<sup>2</sup> A. W. Rix et al. (2001), ICASSP (ITU-T P.862.2 wideband PESQ, 16 kHz)."
         ),
+        compact=True,
     )
     slide_16_demo_findings
 

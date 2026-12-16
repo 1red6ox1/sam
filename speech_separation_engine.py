@@ -944,6 +944,9 @@ class SpeechSeparationEngine:
 
         raw_sound = self.target_bank[sel_t][: self.target_lengths[sel_t]]
         sound_packet = raw_sound * local_taper_window(len(raw_sound), 0.03)
+        _sp_peak = float(np.max(np.abs(sound_packet)))
+        if _sp_peak > 1e-9:
+            sound_packet = 0.95 * sound_packet / _sp_peak
         l_sound = len(sound_packet)
 
         noise_full = self.noise_bank[sel_n]
@@ -1548,9 +1551,10 @@ class SpeechSeparationEngine:
 
         t_active = self.t1[: self.active_len_row1]
         sig_active = self.sig_row1_curr[: self.active_len_row1]
-        y_amp = max(2.4, 1.15 * float(np.max(np.abs(sig_active))) + 0.05)
+        y_amp = max(1.08, 1.18 * float(np.max(np.abs(sig_active))) + 0.05)
 
-        fig = Figure(figsize=figsize, constrained_layout=True)
+        fig = Figure(figsize=figsize)
+        fig.subplots_adjust(left=0.075, right=0.985, top=0.91, bottom=0.11, wspace=0.22, hspace=0.42)
         ax1a = fig.add_subplot(2, 2, 1)
         ax1b = fig.add_subplot(2, 2, 2)
         ax2a = fig.add_subplot(2, 2, 3)
@@ -1592,7 +1596,7 @@ class SpeechSeparationEngine:
         mean_sin = float(np.mean(sig_active * probe_sin))
         mag_at_probe = 2.0 * float(np.hypot(mean_prod, mean_sin))
 
-        y_top = max(1.1, float(np.max(spec_row1)) * 1.15) + EPS
+        y_top = max(0.08, float(np.max(spec_row1)) * 1.18) + EPS
 
         ax1b.plot(
             self.f_axis1,
@@ -1931,7 +1935,8 @@ class SpeechSeparationEngine:
     def render_slide_2(self, figsize: Tuple[float, float] = (10.5, 4.9)) -> Tuple[Figure, str]:
         l_sig = len(self.sig_part2_curr)
         w_len = len(self.win_curr)
-        fig = Figure(figsize=figsize, constrained_layout=True)
+        fig = Figure(figsize=figsize)
+        fig.subplots_adjust(left=0.075, right=0.96, top=0.91, bottom=0.11, wspace=0.24, hspace=0.42)
         ax_wave = fig.add_subplot(2, 2, 1)
         ax_slice_spec = fig.add_subplot(2, 2, 2)
         ax_windowed = fig.add_subplot(2, 2, 3)
@@ -1983,9 +1988,7 @@ class SpeechSeparationEngine:
         ax_wave.grid(True, alpha=0.35)
         ax_wave.set_xlim(0.0, self.dur_part2_curr)
         ax_wave.set_ylim(-peak_global, peak_global)
-        ax_wave.set_title(
-            f"1. Signal x(t) with Sliding Hann Window (Width = {win_lbl} / {max_possible_ms:.0f} ms)"
-        )
+        ax_wave.set_title(f"Signal x(t) & Sliding Window ({win_lbl} ms)")
         ax_wave.set_xlabel("Time (s)")
         ax_wave.set_ylabel("Amplitude")
         ax_wave.legend(loc="upper right", fontsize=8)
@@ -2008,7 +2011,7 @@ class SpeechSeparationEngine:
         half_span_ms = max(5.0, 500.0 * w_len / float(self.fs))
         ax_windowed.set_xlim(-half_span_ms, half_span_ms)
         ax_windowed.set_ylim(-peak_global, peak_global)
-        ax_windowed.set_title(f"2. Isolated Windowed Segment x(t)·w(t - {tau:.3f} s)")
+        ax_windowed.set_title(f"Windowed Segment x(t)·w(t - {tau:.2f} s)")
         ax_windowed.set_xlabel("Relative Time around τ (ms)")
         ax_windowed.set_ylabel("Amplitude")
         ax_windowed.legend(loc="upper right", fontsize=8)
@@ -2018,9 +2021,7 @@ class SpeechSeparationEngine:
         ax_slice_spec.grid(True, alpha=0.35)
         ax_slice_spec.set_xlim(0.0, 4000.0)
         ax_slice_spec.set_ylim(-75.0, 30.0)
-        ax_slice_spec.set_title(
-            f"3. Local 1D FFT |X(τ={tau:.2f}s, f)| → Becomes Spectrogram Column #{frame_idx + 1}"
-        )
+        ax_slice_spec.set_title(f"Local Spectrum |X(τ = {tau:.2f} s, f)|")
         ax_slice_spec.set_xlabel("Frequency (Hz)")
         ax_slice_spec.set_ylabel("Magnitude (dB)")
 
@@ -2040,9 +2041,7 @@ class SpeechSeparationEngine:
         ax_spectrogram.axvline(tau, linestyle="--", color="r", lw=1.5)
         ax_spectrogram.set_ylim(0.0, 4000.0)
         ax_spectrogram.set_xlim(0.0, self.dur_part2_curr)
-        ax_spectrogram.set_title(
-            f"4. 2D STFT Spectrogram — Window = {win_lbl} ms (Max = {max_possible_ms:.0f} ms)"
-        )
+        ax_spectrogram.set_title(f"STFT Spectrogram ({win_lbl} ms)")
         ax_spectrogram.set_xlabel("Time (s)")
         ax_spectrogram.set_ylabel("Frequency (Hz)")
 
