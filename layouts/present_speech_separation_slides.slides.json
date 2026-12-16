@@ -40,7 +40,7 @@
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 4 / 18 \u2014 Scope & Oracle Assumption: Clarify we focus on signal-processing foundations and ideal masking targets (IBM/IRM); DNN training is out of scope, so demos run in the oracle setting (upper bound / training target)."
+        "speakerNotes": "Slide 4 / 18 \u2014 Scope: Oracle instead of NN: Clarify we focus on signal-processing foundations and ideal masking targets (IBM/IRM); NN training is out of scope, so demos run in the oracle setting (upper bound / training target)."
       },
       {
         "type": "slide",
@@ -68,7 +68,7 @@
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 11 / 18 \u2014 Time-Frequency Masking & Supervised Separation: CASA masking origin (Wang & Brown, 2006), magnitude scaling with mixture phase + iSTFT, and supervised DNN bridge."
+        "speakerNotes": "Slide 11 / 18 \u2014 Time-Frequency Masking & Supervised Separation: CASA masking origin (Wang & Brown, 2006), magnitude scaling with mixture phase + iSTFT, and supervised NN bridge."
       },
       {
         "type": "slide",
@@ -92,7 +92,7 @@
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 17 / 18 \u2014 Empirical Findings (Wang et al., 2014): Supervised DNN study across 6 targets, STOI/PESQ/Target-based SNR, why masking beats direct spectral targets and IRM wins overall."
+        "speakerNotes": "Slide 17 / 18 \u2014 Empirical Findings (Wang et al., 2014): Supervised NN study across 6 targets, STOI/PESQ/Target-based SNR, why masking beats direct spectral targets and IRM wins overall."
       },
       {
         "type": "slide",

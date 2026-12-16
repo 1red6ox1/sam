@@ -785,14 +785,14 @@ def _(mo, slide_frame):
         4,
         mo.md(
             """
-            ## Scope & The Oracle Assumption
+            ## Scope: Oracle instead of NN
 
             - **In scope:** Signal-processing foundations (**FT → STFT → T-F Masking**) and the ideal training targets (**IBM** & **IRM**) studied by Wang et al. (2014)<sup>1</sup>
-            - **Out of scope:** Neural network architecture, acoustic feature engineering, and supervised training optimization<sup>1</sup>
+            - **Out of scope:** Neural network (NN) architecture, acoustic feature engineering, and supervised training optimization<sup>1</sup>
             - **Implication for our demonstrations - Oracle Setting:**
               - Our examples assume clean speech $s(t)$ and noise $n(t)$ are **known a priori**
               - Computing a mask with known $s(t)$ and $n(t)$ is not a standalone separator - it defines the **ideal training target** and **theoretical performance upper bound**
-              - In a deployed system, a trained DNN predicts this mask from the noisy mixture $x(t)$ alone<sup>1</sup>
+              - In a deployed system, a trained NN predicts this mask from the noisy mixture $x(t)$ alone<sup>1</sup>
             """
         ),
         refs="<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–III.",
@@ -1287,10 +1287,10 @@ def _(mo, slide_frame):
         17,
         mo.md(
             """
-            ## Empirical Findings: Wang et al. (2014) DNN Study
+            ## Empirical Findings: Wang et al. (2014) NN Study
 
-            - **Experimental setup:** 16 kHz TIMIT speech + 5 noise types ($-5, 0, +5\\text{ dB}$ SNR); fixed 3-layer ReLU DNN comparing **6 training targets**<sup>1</sup>
-            - **Evaluation metrics:** **STOI** (intelligibility)<sup>2</sup>, **PESQ** (perceived quality)<sup>3</sup>, and **Target-based SNR** (DNN estimation accuracy relative to the ideal target - $\\infty$ in our oracle demo)<sup>1</sup>
+            - **Experimental setup:** 16 kHz TIMIT speech + 5 noise types ($-5, 0, +5\\text{ dB}$ SNR); fixed 3-layer ReLU NN comparing **6 training targets**<sup>1</sup>
+            - **Evaluation metrics:** **STOI** (intelligibility)<sup>2</sup>, **PESQ** (perceived quality)<sup>3</sup>, and **Target-based SNR** (NN estimation accuracy relative to the ideal target - $\\infty$ in our oracle demo)<sup>1</sup>
             - **Main conclusions:**
               1. **Masking targets (IRM, FFT-MASK) outperform direct spectral targets (FFT-MAG, GF-POW)** - bounded mixture-relative gains are easier to learn and more robust to prediction errors<sup>1</sup>
               2. **IRM achieves the best overall balance:** matches or exceeds IBM on intelligibility (STOI), closes IBM's quality gap (PESQ), and generalizes well to unseen noises<sup>1</sup>
@@ -1319,7 +1319,7 @@ def _(mo, slide_frame):
             - **Summary:**
               1. **STFT** exposes local time-frequency structure that global FT hides
               2. **IBM** preserves speech patterns for intelligibility, but suffers hard-gating dropout under heavy noise<sup>1</sup>
-              3. **IRM** ($\\beta = 0.5$) provides smooth attenuation, stays intelligible at extreme noise, and is a superior DNN target<sup>1</sup>
+              3. **IRM** ($\\beta = 0.5$) provides smooth attenuation, stays intelligible at extreme noise, and is a superior NN target<sup>1</sup>
             """
         ),
         refs=(
