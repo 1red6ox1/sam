@@ -85,7 +85,7 @@ def _():
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return f"data:audio/wav;base64,{b64}"
 
-    def clickable_2x2_grid(panels, fs: int, height_css: str = "calc(100vh - 155px)"):
+    def clickable_2x2_grid(panels, fs: int):
         tiles_html = []
         for idx, (tag, png_bytes, audio_sig) in enumerate(panels):
             img_b64 = base64.b64encode(png_bytes).decode("ascii")
@@ -220,7 +220,7 @@ def _():
 </body>
 </html>"""
         return mo.iframe(doc, width="100%", height="100%").style(
-            {"height": height_css, "min-height": "400px", "width": "100%"}
+            {"flex": "1 1 0%", "min-height": "0", "height": "100%", "width": "100%"}
         )
 
     def play_button_widget(
@@ -292,50 +292,71 @@ def _():
     def status_dot(active: bool) -> str:
         return "🟢" if active else "⚪"
 
-    def fig_to_img(fig, max_height_css: str = "calc(100vh - 205px)"):
+    def fig_to_img(fig):
         buf = io.BytesIO()
         fig.savefig(buf, format="png", dpi=130)
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return mo.Html(
+            f'<div style="flex:1 1 0%;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;">'
             f'<img src="data:image/png;base64,{b64}" '
-            f'style="width:100%;max-height:{max_height_css};object-fit:contain;display:block;" />'
+            f'style="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;" />'
+            f"</div>"
         )
 
     _SLIDE_CSS = """
     <style>
-      .mo-slides-theme .swiper-slide h2 {
-        margin: 0.35rem 0 0.85rem 0 !important;
-        font-size: 1.85rem !important;
+      .mo-slides-theme .mo-slide-content {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        box-sizing: border-box !important;
+      }
+      .mo-slides-theme .mo-slide-content > :only-child,
+      .mo-slides-theme .mo-slide-content .output {
+        width: 100% !important;
+        height: 100% !important;
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .mo-slides-theme .mo-slide-content h2 {
+        margin: 0.3rem 0 0.75rem 0 !important;
+        font-size: 1.75rem !important;
         line-height: 1.24 !important;
       }
-      .mo-slides-theme .swiper-slide h3 {
-        margin: 0.05rem 0 0.35rem 0 !important;
-        font-size: 1.22rem !important;
-        line-height: 1.22 !important;
+      .mo-slides-theme .mo-slide-content h3 {
+        margin: 0.05rem 0 0.3rem 0 !important;
+        font-size: 1.18rem !important;
+        line-height: 1.2 !important;
       }
-      .mo-slides-theme .swiper-slide p,
-      .mo-slides-theme .swiper-slide li {
-        margin-top: 0.36rem !important;
-        margin-bottom: 0.36rem !important;
-        font-size: 1.14rem !important;
-        line-height: 1.5 !important;
+      .mo-slides-theme .mo-slide-content p,
+      .mo-slides-theme .mo-slide-content li {
+        margin-top: 0.32rem !important;
+        margin-bottom: 0.32rem !important;
+        font-size: 1.08rem !important;
+        line-height: 1.46 !important;
       }
-      .mo-slides-theme .swiper-slide ul,
-      .mo-slides-theme .swiper-slide ol {
-        margin-top: 0.25rem !important;
-        margin-bottom: 0.45rem !important;
+      .mo-slides-theme .mo-slide-content ul,
+      .mo-slides-theme .mo-slide-content ol {
+        margin-top: 0.22rem !important;
+        margin-bottom: 0.4rem !important;
       }
-      .mo-slides-theme .swiper-slide .katex-display {
-        margin: 0.72rem 0 !important;
-        font-size: 1.14em !important;
+      .mo-slides-theme .mo-slide-content .katex-display {
+        margin: 0.6rem 0 !important;
+        font-size: 1.1em !important;
       }
-      .mo-slides-theme .swiper-slide table {
-        margin: 0.55rem 0 !important;
-        font-size: 0.94rem !important;
+      .mo-slides-theme .mo-slide-content table {
+        margin: 0.45rem 0 !important;
+        font-size: 0.88rem !important;
       }
-      .mo-slides-theme .swiper-slide th,
-      .mo-slides-theme .swiper-slide td {
-        padding: 0.36rem 0.65rem !important;
+      .mo-slides-theme .mo-slide-content th,
+      .mo-slides-theme .mo-slide-content td {
+        padding: 0.3rem 0.55rem !important;
       }
     </style>
     """
@@ -344,39 +365,48 @@ def _():
         header = mo.Html(
             f"""{_SLIDE_CSS}
             <div style="display:flex;justify-content:space-between;align-items:center;
-                        border-bottom:1px solid #d8dee9;padding:0 0 5px 0;margin-bottom:4px;
-                        font-size:0.82rem;color:#4c566a;letter-spacing:0.04em;">
+                        border-bottom:1px solid #d8dee9;padding:0 0 4px 0;margin-bottom:2px;
+                        font-size:0.80rem;color:#4c566a;letter-spacing:0.04em;flex-shrink:0;">
                 <span style="font-weight:600;text-transform:uppercase;">{section}</span>
                 <span style="font-weight:600;font-variant-numeric:tabular-nums;">{slide_num} / {TOTAL_SLIDES}</span>
             </div>
             """
         )
-        top_group = mo.vstack([header, content], gap=0.2)
+        top_group = mo.vstack([header, content], gap=0.15).style(
+            {
+                "flex": "1 1 0%",
+                "min-height": "0",
+                "display": "flex",
+                "flex-direction": "column",
+                "overflow": "hidden",
+            }
+        )
         footer_html = (
             f"""
-            <div style="border-top:1px solid #d8dee9;padding:6px 0 6px 0;
-                        font-size:0.78rem;line-height:1.36;color:#5c6773;">
+            <div style="border-top:1px solid #d8dee9;padding:5px 0 2px 0;flex-shrink:0;
+                        font-size:0.76rem;line-height:1.34;color:#5c6773;">
                 {refs}
             </div>
             """
             if refs
             else """
-            <div style="border-top:1px solid #d8dee9;padding:6px 0 10px 0;min-height:18px;"></div>
+            <div style="border-top:1px solid #d8dee9;padding:5px 0 4px 0;min-height:14px;flex-shrink:0;"></div>
             """
         )
         return mo.vstack(
             [top_group, mo.Html(footer_html)],
             justify="space-between",
-            gap=0.2,
+            gap=0.15,
         ).style(
             {
-                "height": "calc(100vh - 52px)",
-                "min-height": "500px",
+                "height": "100%",
+                "width": "100%",
+                "flex": "1 1 0%",
+                "min-height": "0",
                 "display": "flex",
                 "flex-direction": "column",
                 "overflow": "hidden",
                 "box-sizing": "border-box",
-                "padding-bottom": "6px",
             }
         )
 
@@ -850,18 +880,17 @@ def _(
         engine.shift_times_sec,
         False,
     )
-    fig_1a = fig_to_img(
-        engine.render_slide_1a(figsize=(9.2, 4.15)),
-        max_height_css="calc(100vh - 210px)",
-    )
+    fig_1a = fig_to_img(engine.render_slide_1a(figsize=(9.2, 4.15)))
     _play_1a = play_button_widget(
         engine.sig_row1_curr[: engine.active_len_row1],
         engine.fs,
-        label="▶ Play Signal",
-        height_px=36,
+        label="▶ Play",
+        height_px=34,
     )
 
-    _left_1a = mo.vstack([fig_1a, probe_slider], gap=0.2)
+    _left_1a = mo.vstack([fig_1a, probe_slider], gap=0.15).style(
+        {"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}
+    )
 
     _sidebar_1a = mo.vstack(
         [
@@ -892,7 +921,7 @@ def _(
                 gap=0.2,
             ),
         ],
-        gap=0.28,
+        gap=0.22,
     ).style({"font-size": "0.80rem"})
 
     slide_6_ft_demo = slide_frame(
@@ -901,10 +930,12 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: FT Superposition & Frequency Probing"),
-                mo.hstack([_left_1a, _sidebar_1a], widths=[4.6, 1], align="start", gap=0.45),
+                mo.hstack([_left_1a, _sidebar_1a], widths=[4.6, 1], align="stretch", gap=0.45).style(
+                    {"flex": "1 1 0%", "min-height": "0", "overflow": "hidden"}
+                ),
             ],
-            gap=0.12,
-        ),
+            gap=0.1,
+        ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_6_ft_demo
     return (slide_6_ft_demo,)
@@ -1013,12 +1044,12 @@ def _(
         tau_sec=float(tau_slider.value),
     )
     _fig_2_raw, _ = engine.render_slide_2(figsize=(8.8, 4.25))
-    fig_2 = fig_to_img(_fig_2_raw, max_height_css="calc(100vh - 155px)")
+    fig_2 = fig_to_img(_fig_2_raw)
     _play_sig2 = play_button_widget(
         engine.sig_part2_curr,
         engine.fs,
-        label="▶ Play Signal",
-        height_px=36,
+        label="▶ Play",
+        height_px=34,
     )
 
     _sidebar_2 = mo.vstack(
@@ -1054,7 +1085,7 @@ def _(
             ),
             _play_sig2,
         ],
-        gap=0.18,
+        gap=0.15,
     ).style({"font-size": "0.80rem"})
 
     slide_10_stft_demo = slide_frame(
@@ -1063,10 +1094,12 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: STFT Sliding Window & T-F Resolution"),
-                mo.hstack([fig_2, _sidebar_2], widths=[3.6, 1], align="start", gap=0.45),
+                mo.hstack([fig_2, _sidebar_2], widths=[3.6, 1], align="stretch", gap=0.45).style(
+                    {"flex": "1 1 0%", "min-height": "0", "overflow": "hidden"}
+                ),
             ],
-            gap=0.12,
-        ),
+            gap=0.1,
+        ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_10_stft_demo
     return (slide_10_stft_demo,)
@@ -1145,7 +1178,7 @@ def _(
         beta=float(beta_slider.value),
     )
     _panels_ibm = engine.render_mask_panels(mode="ibm")
-    _grid_ibm = clickable_2x2_grid(_panels_ibm, engine.fs, height_css="calc(100vh - 160px)")
+    _grid_ibm = clickable_2x2_grid(_panels_ibm, engine.fs)
 
     _sidebar_ibm = mo.vstack(
         [
@@ -1158,7 +1191,7 @@ def _(
             btn_preset_ibm_fails,
             mo.md("<small><em>Click any spectrogram to play audio.</em></small>"),
         ],
-        gap=0.2,
+        gap=0.18,
     ).style({"font-size": "0.80rem"})
 
     slide_13_ibm_demo = slide_frame(
@@ -1167,10 +1200,12 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: Ideal Binary Mask (IBM)"),
-                mo.hstack([_grid_ibm, _sidebar_ibm], widths=[3.6, 1], align="start", gap=0.45),
+                mo.hstack([_grid_ibm, _sidebar_ibm], widths=[3.6, 1], align="stretch", gap=0.45).style(
+                    {"flex": "1 1 0%", "min-height": "0", "overflow": "hidden"}
+                ),
             ],
             gap=0.1,
-        ),
+        ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_13_ibm_demo
     return (slide_13_ibm_demo,)
@@ -1223,7 +1258,7 @@ def _(
         beta=float(beta_slider.value),
     )
     _panels_irm = engine.render_mask_panels(mode="irm")
-    _grid_irm = clickable_2x2_grid(_panels_irm, engine.fs, height_css="calc(100vh - 160px)")
+    _grid_irm = clickable_2x2_grid(_panels_irm, engine.fs)
 
     _sidebar_irm = mo.vstack(
         [
@@ -1236,7 +1271,7 @@ def _(
             btn_preset_ibm_fails,
             mo.md("<small><em>Click any spectrogram to play audio.</em></small>"),
         ],
-        gap=0.2,
+        gap=0.18,
     ).style({"font-size": "0.80rem"})
 
     slide_15_irm_demo = slide_frame(
@@ -1245,10 +1280,12 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: Ideal Ratio Mask (IRM)"),
-                mo.hstack([_grid_irm, _sidebar_irm], widths=[3.6, 1], align="start", gap=0.45),
+                mo.hstack([_grid_irm, _sidebar_irm], widths=[3.6, 1], align="stretch", gap=0.45).style(
+                    {"flex": "1 1 0%", "min-height": "0", "overflow": "hidden"}
+                ),
             ],
             gap=0.1,
-        ),
+        ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_15_irm_demo
     return (slide_15_irm_demo,)
