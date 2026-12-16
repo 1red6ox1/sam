@@ -85,7 +85,7 @@ def _():
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return f"data:audio/wav;base64,{b64}"
 
-    def clickable_2x2_grid(panels, fs: int):
+    def clickable_2x2_grid(panels, fs: int, height_px: int = 565):
         tiles_html = []
         for idx, (tag, png_bytes, audio_sig) in enumerate(panels):
             img_b64 = base64.b64encode(png_bytes).decode("ascii")
@@ -219,9 +219,7 @@ def _():
   </script>
 </body>
 </html>"""
-        return mo.iframe(doc, width="100%", height="100%").style(
-            {"flex": "1 1 0%", "min-height": "0", "height": "100%", "width": "100%"}
-        )
+        return mo.iframe(doc, width="100%", height=f"{height_px}px")
 
     def play_button_widget(
         sig: np.ndarray, fs: int, label: str = "▶ Play Signal", height_px: int = 36
@@ -292,30 +290,36 @@ def _():
     def status_dot(active: bool) -> str:
         return "🟢" if active else "⚪"
 
-    def fig_to_img(fig):
+    def fig_to_img(fig, max_height_px: int = 565):
         buf = io.BytesIO()
         fig.savefig(buf, format="png", dpi=130)
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return mo.Html(
-            f'<div style="flex:1 1 0%;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;">'
             f'<img src="data:image/png;base64,{b64}" '
-            f'style="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;" />'
-            f"</div>"
+            f'style="width:100%;max-height:{max_height_px}px;object-fit:contain;display:block;" />'
         )
 
     _SLIDE_CSS = """
     <style>
-      .mo-slides-theme .mo-slide-content {
-        width: 100% !important;
+      .reveal [data-testid="slide-scroll-container"] > div {
+        height: 100% !important;
+        min-height: 100% !important;
+        align-items: stretch !important;
+      }
+      .reveal .mo-slide-content {
+        width: calc(100% - 40px) !important;
         height: 100% !important;
         min-height: 0 !important;
+        margin: 0 20px !important;
+        padding: 16px 0 22px 0 !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-start !important;
         box-sizing: border-box !important;
       }
-      .mo-slides-theme .mo-slide-content > :only-child,
-      .mo-slides-theme .mo-slide-content .output {
+      .reveal .mo-slide-content > :only-child,
+      .reveal .mo-slide-content .output,
+      .reveal .mo-slide-content .output > :only-child {
         width: 100% !important;
         height: 100% !important;
         flex: 1 1 0% !important;
@@ -325,38 +329,38 @@ def _():
         flex-direction: column !important;
       }
       .mo-slides-theme .mo-slide-content h2 {
-        margin: 0.3rem 0 0.75rem 0 !important;
-        font-size: 1.75rem !important;
+        margin: 0.4rem 0 0.9rem 0 !important;
+        font-size: 1.95rem !important;
         line-height: 1.24 !important;
       }
       .mo-slides-theme .mo-slide-content h3 {
         margin: 0.05rem 0 0.3rem 0 !important;
-        font-size: 1.18rem !important;
+        font-size: 1.26rem !important;
         line-height: 1.2 !important;
       }
       .mo-slides-theme .mo-slide-content p,
       .mo-slides-theme .mo-slide-content li {
-        margin-top: 0.32rem !important;
-        margin-bottom: 0.32rem !important;
-        font-size: 1.08rem !important;
-        line-height: 1.46 !important;
+        margin-top: 0.42rem !important;
+        margin-bottom: 0.42rem !important;
+        font-size: 1.20rem !important;
+        line-height: 1.50 !important;
       }
       .mo-slides-theme .mo-slide-content ul,
       .mo-slides-theme .mo-slide-content ol {
-        margin-top: 0.22rem !important;
-        margin-bottom: 0.4rem !important;
+        margin-top: 0.25rem !important;
+        margin-bottom: 0.45rem !important;
       }
       .mo-slides-theme .mo-slide-content .katex-display {
-        margin: 0.6rem 0 !important;
-        font-size: 1.1em !important;
+        margin: 0.8rem 0 !important;
+        font-size: 1.16em !important;
       }
       .mo-slides-theme .mo-slide-content table {
-        margin: 0.45rem 0 !important;
-        font-size: 0.88rem !important;
+        margin: 0.55rem 0 !important;
+        font-size: 0.95rem !important;
       }
       .mo-slides-theme .mo-slide-content th,
       .mo-slides-theme .mo-slide-content td {
-        padding: 0.3rem 0.55rem !important;
+        padding: 0.36rem 0.62rem !important;
       }
     </style>
     """
@@ -365,14 +369,14 @@ def _():
         header = mo.Html(
             f"""{_SLIDE_CSS}
             <div style="display:flex;justify-content:space-between;align-items:center;
-                        border-bottom:1px solid #d8dee9;padding:0 0 4px 0;margin-bottom:2px;
-                        font-size:0.80rem;color:#4c566a;letter-spacing:0.04em;flex-shrink:0;">
+                        border-bottom:1px solid #d8dee9;padding:0 0 5px 0;margin-bottom:4px;
+                        font-size:0.84rem;color:#4c566a;letter-spacing:0.04em;flex-shrink:0;">
                 <span style="font-weight:600;text-transform:uppercase;">{section}</span>
                 <span style="font-weight:600;font-variant-numeric:tabular-nums;">{slide_num} / {TOTAL_SLIDES}</span>
             </div>
             """
         )
-        top_group = mo.vstack([header, content], gap=0.15).style(
+        top_group = mo.vstack([header, content], gap=0.18).style(
             {
                 "flex": "1 1 0%",
                 "min-height": "0",
@@ -383,14 +387,14 @@ def _():
         )
         footer_html = (
             f"""
-            <div style="border-top:1px solid #d8dee9;padding:5px 0 2px 0;flex-shrink:0;
-                        font-size:0.76rem;line-height:1.34;color:#5c6773;">
+            <div style="border-top:1px solid #d8dee9;padding:7px 68px 2px 0;flex-shrink:0;
+                        font-size:0.82rem;line-height:1.36;color:#5c6773;">
                 {refs}
             </div>
             """
             if refs
             else """
-            <div style="border-top:1px solid #d8dee9;padding:5px 0 4px 0;min-height:14px;flex-shrink:0;"></div>
+            <div style="border-top:1px solid #d8dee9;padding:6px 0 4px 0;min-height:16px;flex-shrink:0;"></div>
             """
         )
         return mo.vstack(
@@ -740,11 +744,11 @@ def _(mo, slide_frame):
         mo.Html(
             """
             <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-                        padding:16vh 0.5rem 0 0.5rem;">
-                <h1 style="font-size:2.55rem;line-height:1.18;margin-bottom:0.85rem;">
+                        padding:155px 8px 0 8px;">
+                <h1 style="font-size:2.75rem;line-height:1.18;margin-bottom:0.9rem;">
                     Supervised Speech Separation via Time-Frequency Masking
                 </h1>
-                <h3 style="font-weight:400;color:#4c566a;font-size:1.35rem;margin:0;">
+                <h3 style="font-weight:400;color:#4c566a;font-size:1.45rem;margin:0;">
                     From Fourier Analysis to Ideal Binary &amp; Ratio Masks (IBM &amp; IRM)
                 </h3>
             </div>
@@ -880,7 +884,7 @@ def _(
         engine.shift_times_sec,
         False,
     )
-    fig_1a = fig_to_img(engine.render_slide_1a(figsize=(9.2, 4.15)))
+    fig_1a = fig_to_img(engine.render_slide_1a(figsize=(9.2, 4.35)), max_height_px=505)
     _play_1a = play_button_widget(
         engine.sig_row1_curr[: engine.active_len_row1],
         engine.fs,
@@ -1043,8 +1047,8 @@ def _(
         win_ms=float(win_slider.value),
         tau_sec=float(tau_slider.value),
     )
-    _fig_2_raw, _ = engine.render_slide_2(figsize=(8.8, 4.25))
-    fig_2 = fig_to_img(_fig_2_raw)
+    _fig_2_raw, _ = engine.render_slide_2(figsize=(9.0, 4.65))
+    fig_2 = fig_to_img(_fig_2_raw, max_height_px=565)
     _play_sig2 = play_button_widget(
         engine.sig_part2_curr,
         engine.fs,
