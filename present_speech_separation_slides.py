@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 import marimo
 
 __generated_with = "0.26.0"
@@ -111,114 +112,114 @@ def _():
                 )
 
         doc = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, sans-serif; }}
-  .grid {{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 6px;
-    width: 100%;
-    height: 100%;
-    padding: 2px;
-  }}
-  .tile {{
-    position: relative;
-    border: 2px solid #d8dee9;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }}
-  .tile.playable {{ cursor: pointer; }}
-  .tile.playable:hover {{
-    border-color: #5e81ac;
-    box-shadow: 0 1px 6px rgba(94, 129, 172, 0.25);
-  }}
-  .tile.playing {{
-    border-color: #e67e00 !important;
-    box-shadow: 0 0 0 2px rgba(230, 126, 0, 0.28) !important;
-  }}
-  .tile img {{
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    user-select: none;
-    pointer-events: none;
-  }}
-  .badge {{
-    position: absolute;
-    bottom: 5px;
-    right: 6px;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(46, 52, 64, 0.72);
-    color: #ffffff;
-    opacity: 0.78;
-    pointer-events: none;
-    transition: opacity 0.15s ease, background 0.15s ease;
-  }}
-  .tile.playable:hover .badge {{ opacity: 1.0; }}
-  .tile.playing .badge {{
-    background: #e67e00;
-    opacity: 1.0;
-  }}
-</style>
-</head>
-<body>
-  <div class="grid">
-    {''.join(tiles_html)}
-  </div>
-  <script>
-    let currentAudio = null;
-    let currentTile = null;
-    function resetTile(tile) {{
-      if (!tile) return;
-      tile.classList.remove('playing');
-      const b = tile.querySelector('.badge');
-      if (b) b.textContent = '▶ Click to play';
-    }}
-    function togglePlay(tile, aid) {{
-      const aud = document.getElementById(aid);
-      if (!aud) return;
-      if (currentAudio && currentAudio !== aud) {{
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        resetTile(currentTile);
+    <html>
+    <head>
+    <meta charset="utf-8" />
+    <style>
+      * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+      html, body {{ width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, sans-serif; }}
+      .grid {{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
+        height: 100%;
+        padding: 2px;
       }}
-      if (!aud.paused) {{
-        aud.pause();
-        aud.currentTime = 0;
-        resetTile(tile);
-        currentAudio = null;
-        currentTile = null;
-        return;
+      .tile {{
+        position: relative;
+        border: 2px solid #d8dee9;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }}
-      aud.currentTime = 0;
-      tile.classList.add('playing');
-      const b = tile.querySelector('.badge');
-      if (b) b.textContent = '■ Playing';
-      currentAudio = aud;
-      currentTile = tile;
-      aud.onended = () => {{
-        resetTile(tile);
-        if (currentAudio === aud) {{ currentAudio = null; currentTile = null; }}
-      }};
-      aud.play().catch(() => resetTile(tile));
-    }}
-  </script>
-</body>
-</html>"""
+      .tile.playable {{ cursor: pointer; }}
+      .tile.playable:hover {{
+        border-color: #5e81ac;
+        box-shadow: 0 1px 6px rgba(94, 129, 172, 0.25);
+      }}
+      .tile.playing {{
+        border-color: #e67e00 !important;
+        box-shadow: 0 0 0 2px rgba(230, 126, 0, 0.28) !important;
+      }}
+      .tile img {{
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        user-select: none;
+        pointer-events: none;
+      }}
+      .badge {{
+        position: absolute;
+        bottom: 5px;
+        right: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: rgba(46, 52, 64, 0.72);
+        color: #ffffff;
+        opacity: 0.78;
+        pointer-events: none;
+        transition: opacity 0.15s ease, background 0.15s ease;
+      }}
+      .tile.playable:hover .badge {{ opacity: 1.0; }}
+      .tile.playing .badge {{
+        background: #e67e00;
+        opacity: 1.0;
+      }}
+    </style>
+    </head>
+    <body>
+      <div class="grid">
+        {''.join(tiles_html)}
+      </div>
+      <script>
+        let currentAudio = null;
+        let currentTile = null;
+        function resetTile(tile) {{
+          if (!tile) return;
+          tile.classList.remove('playing');
+          const b = tile.querySelector('.badge');
+          if (b) b.textContent = '▶ Click to play';
+        }}
+        function togglePlay(tile, aid) {{
+          const aud = document.getElementById(aid);
+          if (!aud) return;
+          if (currentAudio && currentAudio !== aud) {{
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            resetTile(currentTile);
+          }}
+          if (!aud.paused) {{
+            aud.pause();
+            aud.currentTime = 0;
+            resetTile(tile);
+            currentAudio = null;
+            currentTile = null;
+            return;
+          }}
+          aud.currentTime = 0;
+          tile.classList.add('playing');
+          const b = tile.querySelector('.badge');
+          if (b) b.textContent = '■ Playing';
+          currentAudio = aud;
+          currentTile = tile;
+          aud.onended = () => {{
+            resetTile(tile);
+            if (currentAudio === aud) {{ currentAudio = null; currentTile = null; }}
+          }};
+          aud.play().catch(() => resetTile(tile));
+        }}
+      </script>
+    </body>
+    </html>"""
         return mo.iframe(doc, width="100%", height=f"{height_px}px")
 
     def play_button_widget(
@@ -229,62 +230,62 @@ def _():
         scaled = (0.85 * arr / peak) if peak > 1e-9 else arr
         audio_uri = wav_data_uri(scaled, fs)
         doc = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, sans-serif; }}
-  button {{
-    width: 100%;
-    height: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #f8fafc;
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-  }}
-  button:hover {{
-    border-color: #5e81ac;
-    background: #eff6ff;
-  }}
-  button.playing {{
-    border-color: #e67e00;
-    background: #fff7ed;
-    color: #c2410c;
-  }}
-</style>
-</head>
-<body>
-  <button id="playBtn" type="button" onclick="togglePlay()">{label}</button>
-  <audio id="aud" preload="auto" src="{audio_uri}"></audio>
-  <script>
-    const btn = document.getElementById('playBtn');
-    const aud = document.getElementById('aud');
-    const idleLabel = {label!r};
-    function resetBtn() {{
-      btn.classList.remove('playing');
-      btn.textContent = idleLabel;
-    }}
-    function togglePlay() {{
-      if (!aud.paused) {{
-        aud.pause();
-        aud.currentTime = 0;
-        resetBtn();
-        return;
+    <html>
+    <head>
+    <meta charset="utf-8" />
+    <style>
+      * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+      html, body {{ width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, sans-serif; }}
+      button {{
+        width: 100%;
+        height: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
       }}
-      aud.currentTime = 0;
-      btn.classList.add('playing');
-      btn.textContent = '■ Playing';
-      aud.onended = resetBtn;
-      aud.play().catch(resetBtn);
-    }}
-  </script>
-</body>
-</html>"""
+      button:hover {{
+        border-color: #5e81ac;
+        background: #eff6ff;
+      }}
+      button.playing {{
+        border-color: #e67e00;
+        background: #fff7ed;
+        color: #c2410c;
+      }}
+    </style>
+    </head>
+    <body>
+      <button id="playBtn" type="button" onclick="togglePlay()">{label}</button>
+      <audio id="aud" preload="auto" src="{audio_uri}"></audio>
+      <script>
+        const btn = document.getElementById('playBtn');
+        const aud = document.getElementById('aud');
+        const idleLabel = {label!r};
+        function resetBtn() {{
+          btn.classList.remove('playing');
+          btn.textContent = idleLabel;
+        }}
+        function togglePlay() {{
+          if (!aud.paused) {{
+            aud.pause();
+            aud.currentTime = 0;
+            resetBtn();
+            return;
+          }}
+          aud.currentTime = 0;
+          btn.classList.add('playing');
+          btn.textContent = '■ Playing';
+          aud.onended = resetBtn;
+          aud.play().catch(resetBtn);
+        }}
+      </script>
+    </body>
+    </html>"""
         return mo.iframe(doc, width="100%", height=f"{height_px}px")
 
     def status_dot(active: bool) -> str:
@@ -415,8 +416,6 @@ def _():
         )
 
     return (
-        TOTAL_SLIDES,
-        bump_ui,
         clickable_2x2_grid,
         engine,
         fig_to_img,
@@ -426,25 +425,18 @@ def _():
         get_ui_bump,
         mo,
         next_seq,
-        np,
         play_button_widget,
         set_ft_state,
         set_shared_preset,
         set_stft_preset,
         slide_frame,
-        sse,
         status_dot,
         toggle_mask,
     )
 
 
 @app.cell
-def _(
-    engine,
-    mo,
-    next_seq,
-    set_shared_preset,
-):
+def _(engine, mo, next_seq, set_shared_preset):
     def _apply_paper_0db(_: object) -> None:
         t_name = "Spoken target: separation"
         n_name = "Babble (NOISEX-92)"
@@ -468,16 +460,11 @@ def _(
         on_click=_apply_ibm_fails,
         full_width=True,
     )
-
     return btn_preset_0db, btn_preset_ibm_fails
 
 
 @app.cell
-def _(
-    engine,
-    get_shared_preset,
-    mo,
-):
+def _(engine, get_shared_preset, mo):
     _preset_t, _preset_n, _preset_gain, _ = get_shared_preset()
 
     _t_val = (
@@ -512,21 +499,11 @@ def _(
         show_value=True,
         full_width=True,
     )
-
-    return (
-        shared_gain_slider,
-        shared_noise_menu,
-        shared_target_menu,
-    )
+    return shared_gain_slider, shared_noise_menu, shared_target_menu
 
 
 @app.cell
-def _(
-    engine,
-    shared_gain_slider,
-    shared_noise_menu,
-    shared_target_menu,
-):
+def _(engine, shared_gain_slider, shared_noise_menu, shared_target_menu):
     engine.set_shared_selection(
         target_name=str(shared_target_menu.value),
         noise_name=str(shared_noise_menu.value),
@@ -543,12 +520,7 @@ def _(
 
 
 @app.cell
-def _(
-    mo,
-    next_seq,
-    set_ft_state,
-    toggle_mask,
-):
+def _(mo, next_seq, set_ft_state, toggle_mask):
     btn_ft_tog_150 = mo.ui.button(
         label="150 Hz",
         on_click=lambda _: set_ft_state(
@@ -588,7 +560,6 @@ def _(
             lambda prev: (toggle_mask(prev[0], 3), prev[1], next_seq())
         ),
     )
-
     return (
         btn_ft_match_150,
         btn_ft_match_450,
@@ -616,13 +587,7 @@ def _(get_ft_state, mo):
 
 
 @app.cell
-def _(
-    engine,
-    mo,
-    next_seq,
-    set_stft_preset,
-    toggle_mask,
-):
+def _(engine, mo, next_seq, set_stft_preset, toggle_mask):
     btn_stft_preset_period = mo.ui.button(
         label="1 Period (150 Hz)",
         on_click=lambda _: set_stft_preset(
@@ -675,7 +640,6 @@ def _(
             lambda prev: (toggle_mask(prev[0], 3), prev[1], prev[2], next_seq())
         ),
     )
-
     return (
         btn_stft_preset_full,
         btn_stft_preset_paper,
@@ -732,8 +696,13 @@ def _(engine, get_stft_preset, mo, shared_state_token):
         show_value=True,
         full_width=True,
     )
-
-    return beta_slider, stft_active_mask, tau_slider, threshold_slider, win_slider
+    return (
+        beta_slider,
+        stft_active_mask,
+        tau_slider,
+        threshold_slider,
+        win_slider,
+    )
 
 
 @app.cell
@@ -757,7 +726,6 @@ def _(mo, slide_frame):
         refs="Based on Y. Wang, A. Narayanan, &amp; D. Wang (2014), <em>On Training Targets for Supervised Speech Separation</em>, IEEE/ACM TASLP 22(12), 1849–1858.",
     )
     slide_1_title
-    return (slide_1_title,)
 
 
 @app.cell
@@ -767,22 +735,23 @@ def _(mo, slide_frame):
         2,
         mo.md(
             """
-            ## Focus & Roadmap
+            ## Content
 
-            - **Topic & Focus:** Single-channel speech separation in the time-frequency domain — introducing the signal-processing foundations and ideal masking targets (**IBM** & **IRM**)<sup>1</sup>
+            - **Motivation & Scope** - The cocktail party problem and the oracle setting
 
-            **How we will proceed:**
-            1. **Fourier Transform (FT)** — Decomposing a signal into frequency components
-            2. **Short-Time Fourier Transform (STFT)** — Recovering *when* frequencies occur
-            3. **Time-Frequency Masking** — The general separation technique (and supervised DNN target)
-            4. **IBM & IRM** — Two masking instances: hard binary vs. smooth ratio gains
-            5. **Empirical Findings & Outlook** — Our demo evaluation, Wang et al. (2014) results, and open limits
+            **PART I:** Toolset
+            1. **Fourier Analysis** - Decomposing a signal into frequency components (FT)
+            2. **Time-Frequency Representation** - Recovering *when* frequencies occur (STFT)
+
+            **PART II:** Speech Separation
+            1. **Time-Frequency Masking** - General separation technique, IBM (binary) & IRM (ratio)
+            2. **Results** - Demo evaluation and Wang et al. (2014) findings<sup>1</sup>
+            3. **Outlook & Conclusion** - Limitations, complex masking, and summary
             """
         ),
         refs="<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), <em>On Training Targets for Supervised Speech Separation</em>, IEEE/ACM TASLP 22(12), 1849–1858.",
     )
     slide_2_roadmap
-    return (slide_2_roadmap,)
 
 
 @app.cell
@@ -794,7 +763,7 @@ def _(mo, slide_frame):
             """
             ## Motivation: The Cocktail Party Problem
 
-            - Humans effortlessly focus on one speaker in a noisy room — machines struggle with this **cocktail party problem**<sup>1</sup>
+            - Humans effortlessly focus on one speaker in a noisy room - machines struggle with this **cocktail party problem**<sup>1</sup>
             - **Monaural additive mixture model** (single microphone)<sup>2</sup>:
               $$x(t) = s(t) + n(t)$$
               where $s(t)$ is target speech and $n(t)$ is interfering noise
@@ -808,7 +777,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_3_motivation
-    return (slide_3_motivation,)
 
 
 @app.cell
@@ -822,16 +790,15 @@ def _(mo, slide_frame):
 
             - **In scope:** Signal-processing foundations (**FT → STFT → T-F Masking**) and the ideal training targets (**IBM** & **IRM**) studied by Wang et al. (2014)<sup>1</sup>
             - **Out of scope:** Neural network architecture, acoustic feature engineering, and supervised training optimization<sup>1</sup>
-            - **Implication for our demonstrations — Oracle Setting:**
+            - **Implication for our demonstrations - Oracle Setting:**
               - Our examples assume clean speech $s(t)$ and noise $n(t)$ are **known a priori**
-              - Computing a mask with known $s(t)$ and $n(t)$ is not a standalone separator — it defines the **ideal training target** and **theoretical performance upper bound**
+              - Computing a mask with known $s(t)$ and $n(t)$ is not a standalone separator - it defines the **ideal training target** and **theoretical performance upper bound**
               - In a deployed system, a trained DNN predicts this mask from the noisy mixture $x(t)$ alone<sup>1</sup>
             """
         ),
         refs="<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–III.",
     )
     slide_4_scope
-    return (slide_4_scope,)
 
 
 @app.cell
@@ -854,7 +821,6 @@ def _(mo, slide_frame):
         refs="<sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), <em>Discrete-Time Signal Processing</em> (3rd ed.), Prentice Hall, Ch. 2.",
     )
     slide_5_ft
-    return (slide_5_ft,)
 
 
 @app.cell
@@ -942,7 +908,6 @@ def _(
         ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_6_ft_demo
-    return (slide_6_ft_demo,)
 
 
 @app.cell
@@ -958,13 +923,12 @@ def _(mo, slide_frame):
             - The global FT integrates over the **entire** duration, averaging away time localization<sup>1</sup>
             - **Time-shift invariance of FT magnitude**<sup>1</sup>:
               $$x(t - t_0) \\;\\xrightarrow{\\mathcal{F}}\\; e^{-j 2\\pi f t_0} X(f) \\quad \\Longrightarrow \\quad |X_{\\text{shifted}}(f)| = |X(f)|$$
-            - **Consequence:** Global $|X(f)|$ reveals *which* frequencies occurred, but not **when** — preventing separation of time-varying speech and noise
+            - **Consequence:** Global $|X(f)|$ reveals *which* frequencies occurred, but not **when** - preventing separation of time-varying speech and noise
             """
         ),
         refs="<sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), <em>Discrete-Time Signal Processing</em> (3rd ed.), Ch. 2 &amp; Ch. 10.",
     )
     slide_7_ft_limits
-    return (slide_7_ft_limits,)
 
 
 @app.cell
@@ -990,7 +954,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_8_stft
-    return (slide_8_stft,)
 
 
 @app.cell
@@ -1005,7 +968,7 @@ def _(mo, slide_frame):
             - **Resolution trade-off**<sup>1</sup>: Window length $L$ trades time precision against frequency precision:
               - **Short window** $\\to$ sharp time localization, blurry frequency ($\\Delta f \\propto 1/L$)
               - **Long window** $\\to$ sharp frequency resolution, blurry time (approaching global FT)
-            - **Choice of window — Hann window**<sup>1,2</sup>: Smoothly tapers frame edges to zero, suppressing spectral leakage compared to a hard rectangular cut
+            - **Choice of window - Hann window**<sup>1,2</sup>: Smoothly tapers frame edges to zero, suppressing spectral leakage compared to a hard rectangular cut
             - **Speech sweet spot:** **$20\\text{ ms}$ window** with $10\\text{ ms}$ frame shift (Wang et al., 2014)<sup>3</sup>
             """
         ),
@@ -1016,7 +979,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_9_stft_tradeoff
-    return (slide_9_stft_tradeoff,)
 
 
 @app.cell
@@ -1106,7 +1068,6 @@ def _(
         ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_10_stft_demo
-    return (slide_10_stft_demo,)
 
 
 @app.cell
@@ -1132,7 +1093,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_11_masking
-    return (slide_11_masking,)
 
 
 @app.cell
@@ -1157,7 +1117,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_12_ibm
-    return (slide_12_ibm,)
 
 
 @app.cell
@@ -1212,7 +1171,6 @@ def _(
         ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_13_ibm_demo
-    return (slide_13_ibm_demo,)
 
 
 @app.cell
@@ -1237,7 +1195,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_14_irm
-    return (slide_14_irm,)
 
 
 @app.cell
@@ -1292,7 +1249,6 @@ def _(
         ).style({"flex": "1 1 0%", "min-height": "0", "height": "100%", "display": "flex", "flex-direction": "column"}),
     )
     slide_15_irm_demo
-    return (slide_15_irm_demo,)
 
 
 @app.cell
@@ -1304,17 +1260,17 @@ def _(mo, slide_frame):
             """
             ## Empirical Findings: Our Demo Evaluation
 
-            - Under heavy noise — especially on short utterances (`speech`, 0.82 s) whose consonant energy falls below `0 dB` local SNR — **IBM (`LC=0`) zeroes out 91–99% of bins**, while **IRM (`β=0.5`) recovers intelligible speech**:
+            - Under heavy noise - especially on short utterances (`speech`, 0.82 s) whose consonant energy falls below `0 dB` local SNR - **IBM (`LC=0`) zeroes out 91–99% of bins**, while **IRM (`β=0.5`) recovers intelligible speech**:
 
             | Demo Condition | Signal | Clean-Ref SNR | STOI<sup>1</sup> | PESQ (WB)<sup>2</sup> | Mask Activity |
             |---|---|---:|---:|---:|---:|
             | **`0 dB (Paper)`** (`separation` + Babble) | IBM / **IRM** | `+9.9` / `+8.9 dB` | `0.96` / **`0.96`** | `1.78` / **`2.20`** | `26.2%` / `0.36` |
             | **Max Noise** (`separation` + Babble, `−13.9 dB`) | IBM / **IRM** | `+3.0` / `+2.1 dB` | `0.76` / **`0.91`** | `1.05` / **`1.50`** | `9.3%` / `0.18` |
-            | **`IBM Fails`** (`speech` 0.82 s + SSN, `−20.2 dB`) | Mixture | `−20.2 dB` | `0.45` | `1.03` | — |
+            | **`IBM Fails`** (`speech` 0.82 s + SSN, `−20.2 dB`) | Mixture | `−20.2 dB` | `0.45` | `1.03` | - |
             | **`IBM Fails`** (`speech` 0.82 s + SSN, `−20.2 dB`) | **IBM** (`LC=0`) | `+0.8 dB` | `0.63` | `1.04` | `1.3%` bins |
             | **`IBM Fails`** (`speech` 0.82 s + SSN, `−20.2 dB`) | **IRM** (`β=0.5`) | `−0.1 dB` | **`0.93`** | **`1.67`** | `0.06` mean |
 
-            - **Key insight:** Higher clean-ref SNR does **not** guarantee higher intelligibility — IBM scores slightly higher SNR while collapsing in STOI & PESQ
+            - **Key insight:** Higher clean-ref SNR does **not** guarantee higher intelligibility - IBM scores slightly higher SNR while collapsing in STOI & PESQ
             """
         ),
         refs=(
@@ -1323,7 +1279,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_16_demo_findings
-    return (slide_16_demo_findings,)
 
 
 @app.cell
@@ -1336,9 +1291,9 @@ def _(mo, slide_frame):
             ## Empirical Findings: Wang et al. (2014) DNN Study
 
             - **Experimental setup:** 16 kHz TIMIT speech + 5 noise types ($-5, 0, +5\\text{ dB}$ SNR); fixed 3-layer ReLU DNN comparing **6 training targets**<sup>1</sup>
-            - **Evaluation metrics:** **STOI** (intelligibility)<sup>2</sup>, **PESQ** (perceived quality)<sup>3</sup>, and **Target-based SNR** (DNN estimation accuracy relative to the ideal target — $\\infty$ in our oracle demo)<sup>1</sup>
+            - **Evaluation metrics:** **STOI** (intelligibility)<sup>2</sup>, **PESQ** (perceived quality)<sup>3</sup>, and **Target-based SNR** (DNN estimation accuracy relative to the ideal target - $\\infty$ in our oracle demo)<sup>1</sup>
             - **Main conclusions:**
-              1. **Masking targets (IRM, FFT-MASK) outperform direct spectral targets (FFT-MAG, GF-POW)** — bounded mixture-relative gains are easier to learn and more robust to prediction errors<sup>1</sup>
+              1. **Masking targets (IRM, FFT-MASK) outperform direct spectral targets (FFT-MAG, GF-POW)** - bounded mixture-relative gains are easier to learn and more robust to prediction errors<sup>1</sup>
               2. **IRM achieves the best overall balance:** matches or exceeds IBM on intelligibility (STOI), closes IBM's quality gap (PESQ), and generalizes well to unseen noises<sup>1</sup>
             """
         ),
@@ -1349,7 +1304,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_17_paper_findings
-    return (slide_17_paper_findings,)
 
 
 @app.cell
@@ -1375,7 +1329,6 @@ def _(mo, slide_frame):
         ),
     )
     slide_18_outlook
-    return (slide_18_outlook,)
 
 
 if __name__ == "__main__":
