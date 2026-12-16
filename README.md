@@ -46,6 +46,12 @@ To bundle `speech_separation_engine.py`, the 3 spoken speech targets, and trimme
 ./.venv/bin/python build_wasm.py
 ```
 
+Or rebuild, commit, and push to GitHub Pages in one command:
+
+```bash
+./update-presentation.zsh "Optional commit message"
+```
+
 Preview the exported static site locally before pushing:
 
 ```bash
