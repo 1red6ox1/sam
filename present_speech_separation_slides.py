@@ -26,7 +26,7 @@ def _():
 
     import speech_separation_engine as sse
 
-    engine = sse.SpeechSeparationEngine(enable_audio=True)
+    engine = sse.SpeechSeparationEngine(enable_audio=False)
     TOTAL_SLIDES = 18
 
     _seq = {"n": 0}
@@ -221,6 +221,72 @@ def _():
 </html>"""
         return mo.iframe(doc, width="100%", height=f"{height_px}px")
 
+    def play_button_widget(
+        sig: np.ndarray, fs: int, label: str = "▶ Play Signal", height_px: int = 40
+    ):
+        arr = np.asarray(sig, dtype=np.float64).ravel()
+        peak = float(np.max(np.abs(arr))) if arr.size > 0 else 0.0
+        scaled = (0.85 * arr / peak) if peak > 1e-9 else arr
+        audio_uri = wav_data_uri(scaled, fs)
+        doc = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{ width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, sans-serif; }}
+  button {{
+    width: 100%;
+    height: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }}
+  button:hover {{
+    border-color: #5e81ac;
+    background: #eff6ff;
+  }}
+  button.playing {{
+    border-color: #e67e00;
+    background: #fff7ed;
+    color: #c2410c;
+  }}
+</style>
+</head>
+<body>
+  <button id="playBtn" type="button" onclick="togglePlay()">{label}</button>
+  <audio id="aud" preload="auto" src="{audio_uri}"></audio>
+  <script>
+    const btn = document.getElementById('playBtn');
+    const aud = document.getElementById('aud');
+    const idleLabel = {label!r};
+    function resetBtn() {{
+      btn.classList.remove('playing');
+      btn.textContent = idleLabel;
+    }}
+    function togglePlay() {{
+      if (!aud.paused) {{
+        aud.pause();
+        aud.currentTime = 0;
+        resetBtn();
+        return;
+      }}
+      aud.currentTime = 0;
+      btn.classList.add('playing');
+      btn.textContent = '■ Playing';
+      aud.onended = resetBtn;
+      aud.play().catch(resetBtn);
+    }}
+  </script>
+</body>
+</html>"""
+        return mo.iframe(doc, width="100%", height=f"{height_px}px")
+
     def status_dot(active: bool) -> str:
         return "🟢" if active else "⚪"
 
@@ -249,6 +315,7 @@ def _():
         mo,
         next_seq,
         np,
+        play_button_widget,
         set_ft_state,
         set_shared_preset,
         set_stft_preset,
@@ -365,8 +432,6 @@ def _(
 
 @app.cell
 def _(
-    bump_ui,
-    engine,
     mo,
     next_seq,
     set_ft_state,
@@ -412,18 +477,6 @@ def _(
         ),
     )
 
-    btn_play_1a = mo.ui.button(
-        label="▶ Play",
-        on_click=lambda _: (
-            engine.play_normalized_signal(
-                engine.sig_row1_curr[: engine.active_len_row1],
-                highlight=("1a", "sig"),
-            ),
-            bump_ui(),
-        ),
-        full_width=True,
-    )
-
     return (
         btn_ft_match_150,
         btn_ft_match_450,
@@ -432,7 +485,6 @@ def _(
         btn_ft_tog_450,
         btn_ft_tog_850,
         btn_ft_tog_speech,
-        btn_play_1a,
     )
 
 
@@ -453,7 +505,6 @@ def _(get_ft_state, mo):
 
 @app.cell
 def _(
-    bump_ui,
     engine,
     mo,
     next_seq,
@@ -513,17 +564,7 @@ def _(
         ),
     )
 
-    btn_play_sig2 = mo.ui.button(
-        label="▶ Play",
-        on_click=lambda _: (
-            engine.play_normalized_signal(engine.sig_part2_curr, highlight=("2", "sig")),
-            bump_ui(),
-        ),
-        full_width=True,
-    )
-
     return (
-        btn_play_sig2,
         btn_stft_preset_full,
         btn_stft_preset_paper,
         btn_stft_preset_period,
@@ -724,11 +765,11 @@ def _(
     btn_ft_tog_450,
     btn_ft_tog_850,
     btn_ft_tog_speech,
-    btn_play_1a,
     engine,
     ft_active_mask,
     get_ui_bump,
     mo,
+    play_button_widget,
     probe_slider,
     shared_state_token,
     slide_frame,
@@ -742,11 +783,16 @@ def _(
         False,
     )
     fig_1a = engine.render_slide_1a(figsize=(8.4, 4.4))
+    _play_1a = play_button_widget(
+        engine.sig_row1_curr[: engine.active_len_row1],
+        engine.fs,
+        label="▶ Play Signal",
+    )
 
     _sidebar_1a = mo.vstack(
         [
             probe_slider,
-            btn_play_1a,
+            _play_1a,
             mo.md("**Signals & Match**"),
             mo.hstack(
                 [mo.md(status_dot(ft_active_mask[0])), btn_ft_tog_150, btn_ft_match_150],
@@ -876,7 +922,6 @@ def _(mo, slide_frame):
 
 @app.cell
 def _(
-    btn_play_sig2,
     btn_stft_preset_full,
     btn_stft_preset_paper,
     btn_stft_preset_period,
@@ -887,6 +932,7 @@ def _(
     engine,
     get_ui_bump,
     mo,
+    play_button_widget,
     shared_state_token,
     slide_frame,
     status_dot,
@@ -902,6 +948,11 @@ def _(
         tau_sec=float(tau_slider.value),
     )
     fig_2, _ = engine.render_slide_2(figsize=(8.4, 4.4))
+    _play_sig2 = play_button_widget(
+        engine.sig_part2_curr,
+        engine.fs,
+        label="▶ Play Signal",
+    )
 
     _sidebar_2 = mo.vstack(
         [
@@ -934,7 +985,7 @@ def _(
                 justify="start",
                 gap=0.25,
             ),
-            btn_play_sig2,
+            _play_sig2,
         ],
         gap=0.25,
     )

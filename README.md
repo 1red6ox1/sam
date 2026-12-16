@@ -1,29 +1,68 @@
-# Speech Separation Seminar Slides (Marimo + Reveal.js)
+# Speech Separation Seminar Slides (Marimo + Reveal.js + WASM)
 
-Interactive Marimo slide deck port of the 7-tab seminar demonstration from `@486174a5-8ef5-40f8-9973-55ceece31324` for:
+Interactive 18-slide seminar presentation built with Marimo and Reveal.js, with a standalone WebAssembly (Pyodide) build in `docs/index.html` for zero-setup GitHub Pages hosting.
+
+Primary reference:
 > **Y. Wang, A. Narayanan, and D. Wang, *"On Training Targets for Supervised Speech Separation,"* IEEE/ACM TASLP, vol. 22, no. 12, pp. 1849–1858, 2014.**
 
-## Slides Included
-1. **`0. Capture & Mix (Start Here)`** — 3 live recording slots (`Target Speech s(t)`, `Room Noise n(t)`, `Extra Sample`) supporting both direct PortAudio hardware microphone capture and browser microphone capture, session take `Save / Load / Clear`, shared `Sound / Noise / Gain / SNR (+5, 0, -5 dB)` controls, 3-panel mixture waveform preview, PortAudio + `ZoomAudioDevice` playback with subplot border highlighting, and inline HTML5 audio players.
-2. **`1a. FT: Superposition & Probing`** — 5-component selector (`150 Hz`, `450 Hz`, `850 Hz`, `Sound`, `Noise`), interactive probe frequency `f_probe` slider (`50–1200 Hz`), `Match (450 Hz)` / `Mismatch (300 Hz)` / `Sound Only` / `Sound + Noise` presets, and 4-panel FT inner-product visualization.
-3. **`1b. FT: Time-Shift Limitation`** — 5 component time-shift `t₀` sliders, `Align All (Chord)` / `Spread Out (Melody)` / `Sound Only` / `Sound + Noise` presets, and `Reverse Time x(-t)` toggle demonstrating global FT magnitude invariance (`max |Δ| ≈ 1e-17`).
-4. **`2. Short-Time FT (STFT)`** — Sliding Hann window width (`4 ms` to full duration), `8 ms (Wideband)` / `32 ms (Speech)` / `128 ms (Narrowband)` / `Full (Global FT)` presets, window center `τ` slider + step controls, and 4-panel local STFT slice & spectrogram view.
-5. **`3a. Ideal Binary Mask (IBM)`** — Interactive local-SNR threshold `LC (dB)` slider (`-12` to `+12 dB`), 4-panel spectrogram & binary mask view (`|S|`, `|X|`, `IBM ∈ {0,1}`, `|IBM · X|`), output SNR gain readout, and synchronized playback.
-6. **`3b. Ideal Ratio Mask (IRM)`** — Interactive exponent `β` slider (`0.10` to `1.50`, `β = 0.5` √Wiener), 4-panel spectrogram & continuous ratio mask view (`|S|`, `|X|`, `IRM ∈ [0,1]`, `|IRM · X|`), IBM vs. IRM comparison, and the **Blind A/B Audience Quiz** (`New A/B Quiz`, `Play Mystery A`, `Play Mystery B`, `Reveal!`).
-7. **`4. Live Microphone (IBM / IRM)`** — Low-latency real-time streaming overlap-add pipeline (`Start microphone`, `Stop`, `Simulate 0.75 s Block`), 4 latency presets (`~15 ms` to `~40 ms`), 5 output routing modes across the 6-panel decomposition (`1a. Mic Input`, `1b. Injected Noise`, `2a. Target Mask`, `2b. Noise Mask`, `3a. De-noised Kept`, `3b. Filtered-Out Removed`), and `ZoomAudioDevice` live stream mirroring.
+## 18-Slide Deck Structure
 
-## How to Present (Slide Deck Mode)
-```bash
-/Users/redox/Documents/uni/sam/speech_separation_marimo/.venv/bin/marimo run /Users/redox/Documents/uni/sam/speech_separation_marimo/present_speech_separation_slides.py
-```
-- Use **`Left` / `Right` Arrow Keys** to move between slides, or press **`F`** to enter full-screen Reveal.js slide mode.
+1. **Title** — Talk title and primary reference.
+2. **Overview** — Topic, focus, and 5-step roadmap.
+3. **Motivation** — The Cocktail Party Problem (Cherry, 1953) and monaural mixture model $x(t) = s(t) + n(t)$.
+4. **Scope & Oracle Assumption** — Signal-processing foundations and ideal training targets (upper bound vs. supervised DNN prediction).
+5. **The Fourier Transform (FT)** — Complex exponential projection and Euler's $\cos/\sin$ decomposition.
+6. **Demo: FT Superposition & Frequency Probing** — Interactive component toggles (`150 Hz`, `450 Hz`, `850 Hz`, `Speech`), `Match` presets, `Probe (Hz)` slider, 4-panel plot, and browser HTML5 `▶ Play Signal`.
+7. **Global FT Fails for Speech** — Non-stationarity and time-shift invariance of $|X(f)|$.
+8. **Short-Time Fourier Transform (STFT)** — Sliding window $w[m - nH]$, time-frequency grid $(k,n)$, and linearity $X(k,n) = S(k,n) + N(k,n)$.
+9. **STFT Time-Frequency Resolution Trade-Off** — Window length trade-off, Hann window, and $20\text{ ms}$ speech sweet spot.
+10. **Demo: STFT Sliding Window & T-F Resolution** — `Window (ms)` & `Center τ (s)` sliders, presets (`1 Period (150 Hz)`, `Paper (20 ms)`, `Full Clip`), component toggles, 4-panel plot, and browser HTML5 `▶ Play Signal`.
+11. **Time-Frequency Masking & Supervised Separation** — CASA masking, magnitude scaling with mixture phase $\angle X(k,n)$ + $\mathrm{iSTFT}$, and DNN training bridge.
+12. **Ideal Binary Mask (IBM)** — Hard $\{0,1\}$ local-SNR threshold ($\mathrm{LC} = 0\text{ dB}$), intelligibility gains, and gating trade-offs.
+13. **Demo: Ideal Binary Mask (IBM)** — Interactive 2×2 clickable spectrograms (`|S|`, `|X|`, `IBM`, `|IBM · X|` with click-to-play audio), `Threshold LC (dB)` slider, shared `Source` / `Noise` / `Noise Gain (dB)` controls, and `0 dB (Paper)` / `IBM Fails` presets.
+14. **Ideal Ratio Mask (IRM)** — Continuous energy-ratio gain ($\beta = 0.5$) avoiding abrupt gating.
+15. **Demo: Ideal Ratio Mask (IRM)** — Interactive 2×2 clickable spectrograms (`|S|`, `|X|`, `IRM`, `|IRM · X|` with click-to-play audio), `Exponent β` slider, and synced mixture controls/presets.
+16. **Empirical Findings: Our Demo Evaluation** — Clean-Ref SNR, STOI, PESQ (WB), and mask activity table across `0 dB (Paper)`, Max Noise, and `IBM Fails`.
+17. **Empirical Findings: Wang et al. (2014) DNN Study** — Comparison of 6 training targets across STOI, PESQ, and Target-based SNR.
+18. **Limitations, Future Work & Conclusion** — Oracle assumption, mixture phase limit, Complex Ratio Masking (cIRM), and 3-point summary.
 
-## How to Edit in Marimo Notebook Editor
+## Local Run & Edit
+
 ```bash
-/Users/redox/Documents/uni/sam/speech_separation_marimo/.venv/bin/marimo edit /Users/redox/Documents/uni/sam/speech_separation_marimo/present_speech_separation_slides.py
+# Present locally in Reveal.js slide mode
+./.venv/bin/marimo run present_speech_separation_slides.py
+
+# Edit in Marimo notebook editor
+./.venv/bin/marimo edit present_speech_separation_slides.py
 ```
 
-## Run Headless Verification Self-Test
+- Use **`Left` / `Right` Arrow Keys** to navigate slides, or press **`F`** for fullscreen Reveal.js mode.
+
+## Build Standalone WASM Presentation (`docs/index.html`)
+
+To bundle `speech_separation_engine.py`, the 3 spoken speech targets, and trimmed 2 s 16 kHz NOISEX-92 clips into `docs/index.html` using Marimo's WASM exporter:
+
 ```bash
-/Users/redox/Documents/uni/sam/speech_separation_marimo/.venv/bin/python /Users/redox/Documents/uni/sam/speech_separation_marimo/speech_separation_engine.py
+./.venv/bin/python build_wasm.py
 ```
+
+Preview the exported static site locally before pushing:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
+# Open http://127.0.0.1:8765/index.html
+```
+
+## Publish to GitHub Pages (Plug-and-Play Link)
+
+1. Create a new repository on GitHub (without initializing a README/license).
+   - **Visibility note:** On a free personal GitHub account, the repository must be **Public** to enable GitHub Pages. GitHub Pro / Student Developer Pack (and GitHub Team/Enterprise) also support **Private** repositories for GitHub Pages.
+2. Add your GitHub remote and push `main`:
+   ```bash
+   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git push -u origin main
+   ```
+3. On GitHub, go to **Settings → Pages → Build and deployment**:
+   - **Source:** `Deploy from a branch`
+   - **Branch:** `main` and folder **`/docs`** → click **Save**
+4. After GitHub finishes deploying (~1 min), share the resulting `https://<your-username>.github.io/<your-repo>/` URL — it runs interactively in any modern browser with no local Python installation required.

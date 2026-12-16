@@ -48,8 +48,14 @@ matplotlib.rcParams.update(
 from matplotlib.colors import LinearSegmentedColormap, ListedColormap
 from matplotlib.figure import Figure
 import numpy as np
-import sounddevice as sd
-import soundfile as sf
+try:
+    import sounddevice as sd
+except Exception:
+    sd = None
+try:
+    import soundfile as sf
+except Exception:
+    sf = None
 
 
 EPS = float(np.finfo(np.float64).eps)
@@ -441,6 +447,8 @@ def local_compute_mask(
 
 def query_audio_devices() -> Tuple[List[AudioDevice], List[AudioDevice]]:
     """Query available PortAudio input and output devices via sounddevice."""
+    if sd is None:
+        return [], []
     in_devices: List[AudioDevice] = []
     out_devices: List[AudioDevice] = []
     try:
@@ -553,6 +561,7 @@ class SpeechSeparationEngine:
         cli_out_device: Optional[str] = None,
         cli_in_device: Optional[str] = None,
         enable_audio: bool = True,
+        embedded_assets: Optional[Dict[str, np.ndarray]] = None,
     ) -> None:
         self.enable_audio = enable_audio
         self.fs = 16000
@@ -588,22 +597,28 @@ class SpeechSeparationEngine:
         self.rec_status_text = "Record target + room noise here (shared across Slides 0–3b)."
 
         # Audio devices
-        self.in_devices, self.out_devices = query_audio_devices()
-        self.sel_out, self.sel_out_name = local_resolve_startup_device(
-            self.out_devices,
-            cli_out_device,
-            None,
-            None,
-            ["WF-1000XM5", "AirPods", "Headphone"],
-        )
-        self.sel_in, self.sel_in_name = local_resolve_startup_device(
-            self.in_devices,
-            cli_in_device,
-            None,
-            None,
-            ["MacBook Pro Microphone"],
-        )
-        self.zoom_share_enabled = self._find_zoom_output_device() is not None
+        if self.enable_audio and sd is not None:
+            self.in_devices, self.out_devices = query_audio_devices()
+            self.sel_out, self.sel_out_name = local_resolve_startup_device(
+                self.out_devices,
+                cli_out_device,
+                None,
+                None,
+                ["WF-1000XM5", "AirPods", "Headphone"],
+            )
+            self.sel_in, self.sel_in_name = local_resolve_startup_device(
+                self.in_devices,
+                cli_in_device,
+                None,
+                None,
+                ["MacBook Pro Microphone"],
+            )
+            self.zoom_share_enabled = self._find_zoom_output_device() is not None
+        else:
+            self.in_devices, self.out_devices = [], []
+            self.sel_out, self.sel_out_name = -1, "Default"
+            self.sel_in, self.sel_in_name = -1, "Default"
+            self.zoom_share_enabled = False
 
         # Locate & load shared speech + noise resources
         search_roots = [
@@ -611,7 +626,7 @@ class SpeechSeparationEngine:
             script_dir.parent,
             script_dir.parent / "speech_separation_py",
         ]
-        self._load_shared_resources(search_roots)
+        self._load_shared_resources(search_roots, embedded_assets=embedded_assets)
 
         # Shared active selection state across Slides 0..3b
         self.sel_target_idx = 0
@@ -654,8 +669,9 @@ class SpeechSeparationEngine:
         self.recompute_mask_signals()
         self.reset_blind_quiz(reshuffle=True)
 
-        if self._has_saved_take(self.recordings_dir) or self._has_saved_take(
-            self.fallback_recordings_dir
+        if embedded_assets is None and (
+            self._has_saved_take(self.recordings_dir)
+            or self._has_saved_take(self.fallback_recordings_dir)
         ):
             self.rec_status_text = (
                 "Saved take found in recordings/ — click 'Load Take' to restore or record fresh."
@@ -664,32 +680,17 @@ class SpeechSeparationEngine:
     # ====================================================================
     # SHARED SIGNAL & NOISE RESOURCES (16 kHz)
     # ====================================================================
-    def _load_shared_resources(self, search_roots: Sequence[Path]) -> None:
+    def _load_shared_resources(
+        self,
+        search_roots: Sequence[Path],
+        embedded_assets: Optional[Dict[str, np.ndarray]] = None,
+    ) -> None:
         fs = self.fs
-        timit_files = find_timit_wavs(search_roots, limit=3)
-        if timit_files:
-            target_files: List[Optional[Path]] = list(timit_files)
-            self.base_target_names = [f"TIMIT: {p.name}" for p in timit_files]
-        else:
-            rel_targets = [
-                "spoken_target.aiff",
-                "spoken_target_masking.aiff",
-                "spoken_target_speech.aiff",
-            ]
-            target_files = [find_existing_asset(rel, search_roots) for rel in rel_targets]
-            self.base_target_names = [
-                "Spoken target: separation",
-                "Spoken target: masking",
-                "Spoken target: speech",
-            ]
-
-        self.base_target_bank: List[np.ndarray] = []
-        for p in target_files:
-            if p is not None and p.is_file():
-                self.base_target_bank.append(local_read_mono(p, fs))
-            else:
-                self.base_target_bank.append(local_synth_speech(1.10, fs))
-
+        rel_targets = [
+            "spoken_target.aiff",
+            "spoken_target_masking.aiff",
+            "spoken_target_speech.aiff",
+        ]
         noise_ssn = local_synth_ssn(8.0, fs, seed=7)
         noise_rel_paths = [
             "NOISEX92/babble/signal.wav",
@@ -697,13 +698,55 @@ class SpeechSeparationEngine:
             "NOISEX92/destroyerengine/signal.wav",
             "NOISEX92/destroyerops/signal.wav",
         ]
-        self.base_noise_bank: List[np.ndarray] = [noise_ssn]
-        for rel in noise_rel_paths:
-            p = find_existing_asset(rel, search_roots)
-            if p is not None and p.is_file():
-                self.base_noise_bank.append(local_read_mono(p, fs))
+
+        if embedded_assets is not None:
+            self.base_target_names = [
+                "Spoken target: separation",
+                "Spoken target: masking",
+                "Spoken target: speech",
+            ]
+            self.base_target_bank = []
+            for rel in rel_targets:
+                arr = embedded_assets.get(rel)
+                if arr is not None and len(arr) > 0:
+                    self.base_target_bank.append(np.asarray(arr, dtype=np.float64).ravel())
+                else:
+                    self.base_target_bank.append(local_synth_speech(1.10, fs))
+
+            self.base_noise_bank = [noise_ssn]
+            for rel in noise_rel_paths:
+                arr = embedded_assets.get(rel)
+                if arr is not None and len(arr) > 0:
+                    self.base_noise_bank.append(np.asarray(arr, dtype=np.float64).ravel())
+                else:
+                    self.base_noise_bank.append(noise_ssn)
+        else:
+            timit_files = find_timit_wavs(search_roots, limit=3)
+            if timit_files:
+                target_files: List[Optional[Path]] = list(timit_files)
+                self.base_target_names = [f"TIMIT: {p.name}" for p in timit_files]
             else:
-                self.base_noise_bank.append(noise_ssn)
+                target_files = [find_existing_asset(rel, search_roots) for rel in rel_targets]
+                self.base_target_names = [
+                    "Spoken target: separation",
+                    "Spoken target: masking",
+                    "Spoken target: speech",
+                ]
+
+            self.base_target_bank = []
+            for p in target_files:
+                if p is not None and p.is_file():
+                    self.base_target_bank.append(local_read_mono(p, fs))
+                else:
+                    self.base_target_bank.append(local_synth_speech(1.10, fs))
+
+            self.base_noise_bank = [noise_ssn]
+            for rel in noise_rel_paths:
+                p = find_existing_asset(rel, search_roots)
+                if p is not None and p.is_file():
+                    self.base_noise_bank.append(local_read_mono(p, fs))
+                else:
+                    self.base_noise_bank.append(noise_ssn)
 
         self.base_noise_names = [
             "SSN (speech-shaped noise)",
