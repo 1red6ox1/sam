@@ -7,6 +7,7 @@ import ast
 import base64
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -102,19 +103,9 @@ def build() -> None:
     audio_json = json.dumps(audio_b64_map, separators=(",", ":"))
 
     slides_src = slides_path.read_text(encoding="utf-8")
-    target_block = """    import marimo as mo
-    import numpy as np
-
-    _here = Path(__file__).resolve().parent
-    if str(_here) not in sys.path:
-        sys.path.insert(0, str(_here))
-
-    import speech_separation_engine as sse
-
-    engine = sse.SpeechSeparationEngine(enable_audio=False)"""
-
-    if target_block not in slides_src:
-        raise RuntimeError("Expected import/engine block not found in present_speech_separation_slides.py")
+    target_pattern = re.compile(
+        r"""    import marimo as mo\n    import numpy as np\n\n    _here = Path\(__file__\)\.resolve\(\)\.parent\n    if str\(_here\) not in sys\.path:\n        sys\.path\.insert\(0, str\(_here\)\)\n\n    import speech_separation_engine as sse\n\n    engine = sse\.SpeechSeparationEngine\(enable_audio=(?:True|False)\)"""
+    )
 
     replacement_block = f"""    import types
     import zlib
@@ -140,7 +131,13 @@ def build() -> None:
     }}
     engine = sse.SpeechSeparationEngine(enable_audio=False, embedded_assets=_embedded_audio)"""
 
-    standalone_src = slides_src.replace(target_block, replacement_block, 1)
+    standalone_src, count = target_pattern.subn(
+        lambda _: replacement_block, slides_src, count=1
+    )
+    if count != 1:
+        raise RuntimeError(
+            "Expected import/engine block not found in present_speech_separation_slides.py"
+        )
     _verify_standalone_ast(standalone_src)
 
     if BUILD_DIR.exists():
