@@ -1576,7 +1576,7 @@ class SpeechSeparationEngine:
         ax1a.grid(True, alpha=0.35)
         ax1a.set_xlim(*x_lim_row1)
         ax1a.set_ylim(-y_amp, y_amp)
-        ax1a.set_title("1a. What FT Does: Selected Components & Composite Signal x(t)")
+        ax1a.set_title("Selected Components & Composite Signal x(t)")
         ax1a.set_xlabel(x_unit_str)
         ax1a.set_ylabel("Amplitude")
         ax1a.legend(loc="upper right", fontsize=8)
@@ -1599,31 +1599,33 @@ class SpeechSeparationEngine:
             spec_row1,
             color=(0.05, 0.30, 0.70),
             lw=1.6,
-            label="Signal |X(f)|",
+            label="|X(f)|",
         )
         ax1b.axvline(f_probe, linestyle="--", color=(0.15, 0.55, 0.25), lw=1.6)
         ax1b.text(
             f_probe + 18,
-            y_top * 0.92,
+            y_top * 0.90,
             f"$f_{{probe}} = {f_probe}$ Hz",
             color=(0.15, 0.55, 0.25),
-            fontsize=9,
+            fontsize=8.5,
             verticalalignment="top",
         )
         ax1b.plot(
             f_probe,
             mag_at_probe,
             marker="s",
-            markersize=8,
+            markersize=7.5,
             markeredgecolor=(0.10, 0.45, 0.20),
             markerfacecolor=(0.20, 0.75, 0.35),
+            label="Probe",
         )
         ax1b.grid(True, alpha=0.35)
         ax1b.set_xlim(0.0, 3000.0 if (active_mask[3] or active_mask[4]) else 1500.0)
         ax1b.set_ylim(0.0, y_top)
-        ax1b.set_title("1b. Global FT Magnitude |X(f)| with Probe Marker")
+        ax1b.set_title("Global FT Magnitude with Probe Marker")
         ax1b.set_xlabel("Frequency (Hz)")
-        ax1b.set_ylabel("Magnitude |X(f)|")
+        ax1b.set_ylabel("Magnitude")
+        ax1b.legend(loc="upper right", fontsize=8)
 
         n_zoom = int(np.sum(self.t_zoom_idx))
         ax2a.plot(
@@ -1639,12 +1641,12 @@ class SpeechSeparationEngine:
             "--",
             color=(0.85, 0.30, 0.05),
             lw=1.4,
-            label=f"Probe cos(2π·{f_probe}t)",
+            label=f"cos(2π·{f_probe}t)",
         )
         ax2a.grid(True, alpha=0.35)
         ax2a.set_xlim(0.0, 60.0)
         ax2a.set_ylim(-y_amp, y_amp)
-        ax2a.set_title(f"2a. How FT Works: Probing x(t) with Test Wave cos(2π·{f_probe} Hz·t)")
+        ax2a.set_title(f"Probing x(t) with Test Wave cos(2π·{f_probe}t)")
         ax2a.set_xlabel("Time (ms)")
         ax2a.set_ylabel("Amplitude")
         ax2a.legend(loc="upper right", fontsize=8)
@@ -1657,7 +1659,7 @@ class SpeechSeparationEngine:
         else:
             fill_col = (0.85, 0.30, 0.20)
             edge_col = (0.75, 0.20, 0.15)
-            state_tag = "MISMATCH (~0)"
+            state_tag = "MISMATCH"
 
         ax2b.fill_between(
             self.t_zoom_ms,
@@ -1669,23 +1671,14 @@ class SpeechSeparationEngine:
             linewidth=1.1,
         )
         ax2b.axhline(mean_prod, linestyle="--", color="r", lw=1.7)
-        ax2b.text(
-            59.0,
-            mean_prod + 0.08,
-            f"Integral = {mean_prod:+.3f}  (|X({f_probe} Hz)| = {mag_at_probe:.3f})",
-            color="r",
-            fontsize=8.5,
-            horizontalalignment="right",
-            verticalalignment="bottom",
-        )
         ax2b.axhline(0.0, linestyle="-", color="k", lw=0.8)
         ax2b.grid(True, alpha=0.35)
         ax2b.set_xlim(0.0, 60.0)
         ax2b.set_ylim(-y_amp, y_amp)
         ax2b.set_title(
-            rf"$\mathbf{{2b.}}\quad \frac{{1}}{{T}}\int_0^T x(t)\cos(2\pi \cdot {f_probe}\,t)\,dt = {mean_prod:+.3f}"
-            rf"\quad \Rightarrow \quad |X({f_probe}\,\mathrm{{Hz}})| = {mag_at_probe:.3f}\;(\mathrm{{{state_tag}}})$",
-            fontsize=10.0,
+            f"Integral = {mean_prod:+.3f}  ⇒  {state_tag}",
+            fontsize=10.5,
+            fontweight="bold",
         )
         ax2b.set_xlabel("Time (ms)")
         ax2b.set_ylabel(r"Product $x(t)\cdot\cos(2\pi f_{probe} t)$")
@@ -2354,7 +2347,7 @@ class SpeechSeparationEngine:
         return fig
 
     def render_mask_panels(
-        self, mode: str = "ibm", panel_figsize: Tuple[float, float] = (4.35, 2.25)
+        self, mode: str = "ibm", panel_figsize: Tuple[float, float] = (4.35, 2.0)
     ) -> List[Tuple[str, bytes, Optional[np.ndarray]]]:
         """Render the 4 mask-demo subplots individually as PNG bytes paired with audio."""
         sel_t = self.sel_target_idx

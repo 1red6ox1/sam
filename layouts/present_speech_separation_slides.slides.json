@@ -28,75 +28,75 @@
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 1 / 18 — Clean title card."
+        "speakerNotes": "Slide 1 / 18 \u2014 Clean title card."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 2 / 18 — Overview: Topic, focus, primary reference (Wang et al., 2014), and 5-step roadmap."
+        "speakerNotes": "Slide 2 / 18 \u2014 Overview: Topic, focus, primary reference (Wang et al., 2014), and 5-step roadmap."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 3 / 18 — Motivation: Cocktail Party Problem (Cherry, 1953) and additive monaural mixture x(t) = s(t) + n(t)."
+        "speakerNotes": "Slide 3 / 18 \u2014 Motivation: Cocktail Party Problem (Cherry, 1953) and additive monaural mixture x(t) = s(t) + n(t)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 4 / 18 — Scope & Oracle Assumption: Clarify we focus on signal-processing foundations and ideal masking targets (IBM/IRM); DNN training is out of scope, so demos run in the oracle setting (upper bound / training target)."
+        "speakerNotes": "Slide 4 / 18 \u2014 Scope & Oracle Assumption: Clarify we focus on signal-processing foundations and ideal masking targets (IBM/IRM); DNN training is out of scope, so demos run in the oracle setting (upper bound / training target)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 5 / 18 — Fourier Transform: Continuous FT and Euler's decomposition into orthogonal cos and sin components."
+        "speakerNotes": "Slide 5 / 18 \u2014 Fourier Transform: Continuous FT and Euler's decomposition into orthogonal cos and sin components."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 6 / 18 — Demo (FT Probing): Toggle 150/450/850 Hz and Speech on/off, click Match per frequency, or drag Probe slider; click Play to listen."
+        "speakerNotes": "Slide 6 / 18 \u2014 Demo (FT Probing): Toggle 150/450/850 Hz and Speech on/off, click Match per frequency, or drag Probe slider; click Play to listen."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 7 / 18 — Global FT Fails for Speech: Non-stationarity and time-shift invariance of FT magnitude |X_shifted(f)| = |X(f)|."
+        "speakerNotes": "Slide 7 / 18 \u2014 What Global FT Misses (Time Localization): Non-stationarity of speech and time-shift invariance of FT magnitude |X_shifted(f)| = |X(f)|."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 8 / 18 — STFT: Sliding window w[m - nH], time-frequency grid (k,n), and linearity X(k,n) = S(k,n) + N(k,n)."
+        "speakerNotes": "Slide 8 / 18 \u2014 STFT: Sliding window w[m - nH], time-frequency grid (k,n), and linearity X(k,n) = S(k,n) + N(k,n)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 9 / 18 — STFT Resolution Trade-Off: Short vs. long window, Hann window choice to suppress spectral leakage, 20 ms speech sweet spot (Wang et al., 2014)."
+        "speakerNotes": "Slide 9 / 18 \u2014 STFT Resolution Trade-Off: Short vs. long window, Hann window choice to suppress spectral leakage, 20 ms speech sweet spot (Wang et al., 2014)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 10 / 18 — Demo (STFT): Use Window/Center sliders or click 1 Period (150 Hz), Paper (20 ms), or Full Clip; toggle signals and Play."
+        "speakerNotes": "Slide 10 / 18 \u2014 Demo (STFT): Use Window/Center sliders or click 1 Period (150 Hz), Paper (20 ms), or Full Clip; toggle signals and Play."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 11 / 18 — Time-Frequency Masking & Supervised Separation: CASA masking origin (Wang & Brown, 2006), magnitude scaling with mixture phase + iSTFT, and supervised DNN bridge."
+        "speakerNotes": "Slide 11 / 18 \u2014 Time-Frequency Masking & Supervised Separation: CASA masking origin (Wang & Brown, 2006), magnitude scaling with mixture phase + iSTFT, and supervised DNN bridge."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 12 / 18 — Ideal Binary Mask (IBM): Hard {0,1} local-SNR decision; intelligibility gains vs. musical noise / low-SNR dropout."
+        "speakerNotes": "Slide 12 / 18 \u2014 Ideal Binary Mask (IBM): Hard {0,1} local-SNR decision; intelligibility gains vs. musical noise / low-SNR dropout."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 13 / 18 — Demo (IBM): Click any spectrogram directly to play its audio. Compare 0 dB (Paper) vs. IBM Fails (short utterance 'speech' + SSN at +18 dB)."
+        "speakerNotes": "Slide 13 / 18 \u2014 Demo (IBM): Click any spectrogram directly to play its audio. Compare 0 dB (Paper) vs. IBM Fails (short utterance 'speech' + SSN at +18 dB)."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 14 / 18 — Ideal Ratio Mask (IRM): Verbal intuition (energy fraction belonging to speech), Eq. (3) with beta = 0.5, smooth attenuation avoiding gating."
+        "speakerNotes": "Slide 14 / 18 \u2014 Ideal Ratio Mask (IRM): Verbal intuition (energy fraction belonging to speech), Eq. (3) with beta = 0.5, smooth attenuation avoiding gating."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 15 / 18 — Demo (IRM): Click any spectrogram directly to play its audio. Click IBM Fails to hear IRM still recover clearly intelligible speech."
+        "speakerNotes": "Slide 15 / 18 \u2014 Demo (IRM): Click any spectrogram directly to play its audio. Click IBM Fails to hear IRM still recover clearly intelligible speech."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 16 / 18 — Empirical Findings (Our Demo): Compare 0 dB (Paper), Max Noise Babble, and IBM Fails (short word + SSN) across Clean-Ref SNR, STOI, and PESQ."
+        "speakerNotes": "Slide 16 / 18 \u2014 Empirical Findings (Our Demo): Compare 0 dB (Paper), Max Noise Babble, and IBM Fails (short word + SSN) across Clean-Ref SNR, STOI, and PESQ."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 17 / 18 — Empirical Findings (Wang et al., 2014): Supervised DNN study across 6 targets, STOI/PESQ/Target-based SNR, why masking beats direct spectral targets and IRM wins overall."
+        "speakerNotes": "Slide 17 / 18 \u2014 Empirical Findings (Wang et al., 2014): Supervised DNN study across 6 targets, STOI/PESQ/Target-based SNR, why masking beats direct spectral targets and IRM wins overall."
       },
       {
         "type": "slide",
-        "speakerNotes": "Slide 18 / 18 — Limitations, Future Work & Conclusion: Oracle target & mixture phase -> cIRM (Williamson et al., 2016) and 3-point summary."
+        "speakerNotes": "Slide 18 / 18 \u2014 Limitations, Future Work & Conclusion: Oracle target & mixture phase -> cIRM (Williamson et al., 2016) and 3-point summary."
       }
     ],
     "deck": {

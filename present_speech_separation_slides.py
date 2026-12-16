@@ -26,7 +26,7 @@ def _():
 
     import speech_separation_engine as sse
 
-    engine = sse.SpeechSeparationEngine(enable_audio=False)
+    engine = sse.SpeechSeparationEngine(enable_audio=True)
     TOTAL_SLIDES = 18
 
     _seq = {"n": 0}
@@ -85,7 +85,7 @@ def _():
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return f"data:audio/wav;base64,{b64}"
 
-    def clickable_2x2_grid(panels, fs: int, height_px: int = 475):
+    def clickable_2x2_grid(panels, fs: int, height_px: int = 415):
         tiles_html = []
         for idx, (tag, png_bytes, audio_sig) in enumerate(panels):
             img_b64 = base64.b64encode(png_bytes).decode("ascii")
@@ -121,7 +121,7 @@ def _():
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 6px;
+    gap: 5px;
     width: 100%;
     height: 100%;
     padding: 2px;
@@ -156,11 +156,11 @@ def _():
   }}
   .badge {{
     position: absolute;
-    bottom: 5px;
-    right: 6px;
-    font-size: 10px;
+    bottom: 4px;
+    right: 5px;
+    font-size: 9.5px;
     font-weight: 600;
-    padding: 2px 6px;
+    padding: 1px 5px;
     border-radius: 4px;
     background: rgba(46, 52, 64, 0.72);
     color: #ffffff;
@@ -221,93 +221,100 @@ def _():
 </html>"""
         return mo.iframe(doc, width="100%", height=f"{height_px}px")
 
-    def play_button_widget(
-        sig: np.ndarray, fs: int, label: str = "▶ Play Signal", height_px: int = 40
-    ):
-        arr = np.asarray(sig, dtype=np.float64).ravel()
-        peak = float(np.max(np.abs(arr))) if arr.size > 0 else 0.0
-        scaled = (0.85 * arr / peak) if peak > 1e-9 else arr
-        audio_uri = wav_data_uri(scaled, fs)
-        doc = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, sans-serif; }}
-  button {{
-    width: 100%;
-    height: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #f8fafc;
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-  }}
-  button:hover {{
-    border-color: #5e81ac;
-    background: #eff6ff;
-  }}
-  button.playing {{
-    border-color: #e67e00;
-    background: #fff7ed;
-    color: #c2410c;
-  }}
-</style>
-</head>
-<body>
-  <button id="playBtn" type="button" onclick="togglePlay()">{label}</button>
-  <audio id="aud" preload="auto" src="{audio_uri}"></audio>
-  <script>
-    const btn = document.getElementById('playBtn');
-    const aud = document.getElementById('aud');
-    const idleLabel = {label!r};
-    function resetBtn() {{
-      btn.classList.remove('playing');
-      btn.textContent = idleLabel;
-    }}
-    function togglePlay() {{
-      if (!aud.paused) {{
-        aud.pause();
-        aud.currentTime = 0;
-        resetBtn();
-        return;
-      }}
-      aud.currentTime = 0;
-      btn.classList.add('playing');
-      btn.textContent = '■ Playing';
-      aud.onended = resetBtn;
-      aud.play().catch(resetBtn);
-    }}
-  </script>
-</body>
-</html>"""
-        return mo.iframe(doc, width="100%", height=f"{height_px}px")
-
     def status_dot(active: bool) -> str:
         return "🟢" if active else "⚪"
 
-    def slide_frame(section: str, slide_num: int, content):
+    def fig_to_img(fig, max_height_px: int = 390):
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=125)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        return mo.Html(
+            f'<img src="data:image/png;base64,{b64}" '
+            f'style="width:100%;max-height:{max_height_px}px;object-fit:contain;display:block;" />'
+        )
+
+    _SLIDE_CSS = """
+    <style>
+      .reveal .slides section h2, .sam-slide-root h2 {
+        margin: 0.12rem 0 0.5rem 0 !important;
+        font-size: 1.4rem !important;
+        line-height: 1.24 !important;
+      }
+      .reveal .slides section h3, .sam-slide-root h3 {
+        margin: 0.04rem 0 0.3rem 0 !important;
+        font-size: 1.08rem !important;
+        line-height: 1.2 !important;
+      }
+      .reveal .slides section p, .reveal .slides section li,
+      .sam-slide-root p, .sam-slide-root li {
+        margin-top: 0.2rem !important;
+        margin-bottom: 0.2rem !important;
+        font-size: 0.92rem !important;
+        line-height: 1.38 !important;
+      }
+      .reveal .slides section ul, .reveal .slides section ol {
+        margin-top: 0.18rem !important;
+        margin-bottom: 0.3rem !important;
+      }
+      .reveal .slides section .katex-display {
+        margin: 0.36rem 0 !important;
+      }
+      .reveal .slides section table {
+        margin: 0.3rem 0 !important;
+        font-size: 0.78rem !important;
+      }
+      .reveal .slides section th, .reveal .slides section td {
+        padding: 0.22rem 0.45rem !important;
+      }
+    </style>
+    """
+
+    def slide_frame(section: str, slide_num: int, content, refs: str = ""):
         header = mo.Html(
-            f"""
+            f"""{_SLIDE_CSS}
             <div style="display:flex;justify-content:space-between;align-items:center;
-                        border-bottom:1px solid #d8dee9;padding:0 0 4px 0;margin-bottom:4px;
-                        font-size:0.78rem;color:#4c566a;letter-spacing:0.04em;">
+                        border-bottom:1px solid #d8dee9;padding:0 0 4px 0;margin-bottom:2px;
+                        font-size:0.76rem;color:#4c566a;letter-spacing:0.04em;">
                 <span style="font-weight:600;text-transform:uppercase;">{section}</span>
                 <span style="font-weight:600;font-variant-numeric:tabular-nums;">{slide_num} / {TOTAL_SLIDES}</span>
             </div>
             """
         )
-        return mo.vstack([header, content], gap=0.2)
+        top_group = mo.vstack([header, content], gap=0.15)
+        footer_html = (
+            f"""
+            <div style="border-top:1px solid #d8dee9;padding-top:5px;
+                        font-size:0.72rem;line-height:1.3;color:#5c6773;">
+                {refs}
+            </div>
+            """
+            if refs
+            else """
+            <div style="border-top:1px solid #d8dee9;height:4px;"></div>
+            """
+        )
+        return mo.vstack(
+            [top_group, mo.Html(footer_html)],
+            justify="space-between",
+            gap=0.15,
+        ).style(
+            {
+                "height": "calc(100vh - 76px)",
+                "min-height": "480px",
+                "max-height": "600px",
+                "display": "flex",
+                "flex-direction": "column",
+                "overflow": "hidden",
+                "box-sizing": "border-box",
+            }
+        )
 
     return (
         TOTAL_SLIDES,
         bump_ui,
         clickable_2x2_grid,
         engine,
+        fig_to_img,
         get_ft_state,
         get_shared_preset,
         get_stft_preset,
@@ -315,7 +322,6 @@ def _():
         mo,
         next_seq,
         np,
-        play_button_widget,
         set_ft_state,
         set_shared_preset,
         set_stft_preset,
@@ -432,6 +438,8 @@ def _(
 
 @app.cell
 def _(
+    bump_ui,
+    engine,
     mo,
     next_seq,
     set_ft_state,
@@ -477,6 +485,18 @@ def _(
         ),
     )
 
+    btn_play_1a = mo.ui.button(
+        label="▶ Play",
+        on_click=lambda _: (
+            engine.play_normalized_signal(
+                engine.sig_row1_curr[: engine.active_len_row1],
+                highlight=("1a", "sig"),
+            ),
+            bump_ui(),
+        ),
+        full_width=True,
+    )
+
     return (
         btn_ft_match_150,
         btn_ft_match_450,
@@ -485,6 +505,7 @@ def _(
         btn_ft_tog_450,
         btn_ft_tog_850,
         btn_ft_tog_speech,
+        btn_play_1a,
     )
 
 
@@ -496,7 +517,7 @@ def _(get_ft_state, mo):
         stop=1200,
         step=1,
         value=int(round(float(_ft_probe))),
-        label="Probe (Hz)",
+        label="Probe Frequency (Hz)",
         show_value=True,
         full_width=True,
     )
@@ -505,6 +526,7 @@ def _(get_ft_state, mo):
 
 @app.cell
 def _(
+    bump_ui,
     engine,
     mo,
     next_seq,
@@ -564,7 +586,17 @@ def _(
         ),
     )
 
+    btn_play_sig2 = mo.ui.button(
+        label="▶ Play",
+        on_click=lambda _: (
+            engine.play_normalized_signal(engine.sig_part2_curr, highlight=("2", "sig")),
+            bump_ui(),
+        ),
+        full_width=True,
+    )
+
     return (
+        btn_play_sig2,
         btn_stft_preset_full,
         btn_stft_preset_paper,
         btn_stft_preset_period,
@@ -632,20 +664,17 @@ def _(mo, slide_frame):
         mo.Html(
             """
             <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-                        min-height:420px;padding:12px 16px;">
-                <h1 style="font-size:2.2rem;line-height:1.2;margin-bottom:0.6rem;">
+                        padding:4.5rem 0.5rem 0 0.5rem;">
+                <h1 style="font-size:2.1rem;line-height:1.2;margin-bottom:0.65rem;">
                     Supervised Speech Separation via Time-Frequency Masking
                 </h1>
-                <h3 style="font-weight:400;color:#4c566a;margin-bottom:2.2rem;">
+                <h3 style="font-weight:400;color:#4c566a;font-size:1.18rem;margin:0;">
                     From Fourier Analysis to Ideal Binary &amp; Ratio Masks (IBM &amp; IRM)
                 </h3>
-                <p style="font-size:0.9rem;color:#6c757d;margin-top:auto;">
-                    Based on Y. Wang, A. Narayanan, &amp; D. Wang (2014),
-                    <em>On Training Targets for Supervised Speech Separation</em>, IEEE/ACM TASLP 22(12).
-                </p>
             </div>
             """
         ),
+        refs="Based on Y. Wang, A. Narayanan, &amp; D. Wang (2014), <em>On Training Targets for Supervised Speech Separation</em>, IEEE/ACM TASLP 22(12), 1849–1858.",
     )
     slide_1_title
     return (slide_1_title,)
@@ -668,11 +697,9 @@ def _(mo, slide_frame):
             3. **Time-Frequency Masking** — The general separation technique (and supervised DNN target)
             4. **IBM & IRM** — Two masking instances: hard binary vs. smooth ratio gains
             5. **Empirical Findings & Outlook** — Our demo evaluation, Wang et al. (2014) results, and open limits
-
-            ---
-            <small><sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), <em>On Training Targets for Supervised Speech Separation</em>, IEEE/ACM TASLP 22(12), 1849–1858.</small>
             """
         ),
+        refs="<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), <em>On Training Targets for Supervised Speech Separation</em>, IEEE/ACM TASLP 22(12), 1849–1858.",
     )
     slide_2_roadmap
     return (slide_2_roadmap,)
@@ -693,13 +720,11 @@ def _(mo, slide_frame):
               where $s(t)$ is target speech and $n(t)$ is interfering noise
             - **Why it is hard:** 1 observed signal, $\\ge 2$ unknown sources (underdetermined), overlapping continuously in time
             - **Applications:** Hearing aids, teleconferencing, robust speech recognition (ASR)<sup>2</sup>
-
-            ---
-            <small>
-            <sup>1</sup> E. C. Cherry (1953), <em>Some experiments on the recognition of speech, with one and with two ears</em>, JASA 25(5), 975–979.<br/>
-            <sup>2</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–II.
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> E. C. Cherry (1953), <em>Some experiments on the recognition of speech, with one and with two ears</em>, JASA 25(5), 975–979.<br/>"
+            "<sup>2</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–II."
         ),
     )
     slide_3_motivation
@@ -721,11 +746,9 @@ def _(mo, slide_frame):
               - Our examples assume clean speech $s(t)$ and noise $n(t)$ are **known a priori**
               - Computing a mask with known $s(t)$ and $n(t)$ is not a standalone separator — it defines the **ideal training target** and **theoretical performance upper bound**
               - In a deployed system, a trained DNN predicts this mask from the noisy mixture $x(t)$ alone<sup>1</sup>
-
-            ---
-            <small><sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–III.</small>
             """
         ),
+        refs="<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–III.",
     )
     slide_4_scope
     return (slide_4_scope,)
@@ -746,11 +769,9 @@ def _(mo, slide_frame):
               $$e^{-j 2\\pi f t} = \\cos(2\\pi f t) - j\\sin(2\\pi f t)$$
               The FT can be viewed as **decomposing $x(t)$ into orthogonal $\\cos(2\\pi f t)$ and $\\sin(2\\pi f t)$ waves** across all frequencies $f$
             - **Intuition:** Matching frequency $\\to$ constructive integral (spectral peak); mismatch $\\to$ positive and negative lobes cancel ($\\approx 0$)
-
-            ---
-            <small><sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), <em>Discrete-Time Signal Processing</em> (3rd ed.), Prentice Hall, Ch. 2.</small>
             """
         ),
+        refs="<sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), <em>Discrete-Time Signal Processing</em> (3rd ed.), Prentice Hall, Ch. 2.",
     )
     slide_5_ft
     return (slide_5_ft,)
@@ -765,11 +786,12 @@ def _(
     btn_ft_tog_450,
     btn_ft_tog_850,
     btn_ft_tog_speech,
+    btn_play_1a,
     engine,
+    fig_to_img,
     ft_active_mask,
     get_ui_bump,
     mo,
-    play_button_widget,
     probe_slider,
     shared_state_token,
     slide_frame,
@@ -782,45 +804,41 @@ def _(
         engine.shift_times_sec,
         False,
     )
-    fig_1a = engine.render_slide_1a(figsize=(8.4, 4.4))
-    _play_1a = play_button_widget(
-        engine.sig_row1_curr[: engine.active_len_row1],
-        engine.fs,
-        label="▶ Play Signal",
-    )
+    fig_1a = fig_to_img(engine.render_slide_1a(figsize=(9.2, 4.0)), max_height_px=380)
+
+    _left_1a = mo.vstack([fig_1a, probe_slider], gap=0.2)
 
     _sidebar_1a = mo.vstack(
         [
-            probe_slider,
-            _play_1a,
+            btn_play_1a,
             mo.md("**Signals & Match**"),
             mo.hstack(
                 [mo.md(status_dot(ft_active_mask[0])), btn_ft_tog_150, btn_ft_match_150],
                 align="center",
                 justify="start",
-                gap=0.3,
+                gap=0.2,
             ),
             mo.hstack(
                 [mo.md(status_dot(ft_active_mask[1])), btn_ft_tog_450, btn_ft_match_450],
                 align="center",
                 justify="start",
-                gap=0.3,
+                gap=0.2,
             ),
             mo.hstack(
                 [mo.md(status_dot(ft_active_mask[2])), btn_ft_tog_850, btn_ft_match_850],
                 align="center",
                 justify="start",
-                gap=0.3,
+                gap=0.2,
             ),
             mo.hstack(
                 [mo.md(status_dot(ft_active_mask[3])), btn_ft_tog_speech],
                 align="center",
                 justify="start",
-                gap=0.3,
+                gap=0.2,
             ),
         ],
-        gap=0.35,
-    )
+        gap=0.28,
+    ).style({"font-size": "0.80rem"})
 
     slide_6_ft_demo = slide_frame(
         "Fourier Analysis",
@@ -828,9 +846,9 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: FT Superposition & Frequency Probing"),
-                mo.hstack([fig_1a, _sidebar_1a], widths=[3.4, 1], align="start", gap=0.6),
+                mo.hstack([_left_1a, _sidebar_1a], widths=[4.6, 1], align="start", gap=0.45),
             ],
-            gap=0.2,
+            gap=0.12,
         ),
     )
     slide_6_ft_demo
@@ -844,21 +862,16 @@ def _(mo, slide_frame):
         7,
         mo.md(
             """
-            ## Global FT Fails for Speech
+            ## What Global FT Misses: Time Localization
 
-            - Speech is **non-stationary**: pitch, formants, and consonants change every few tens of milliseconds<sup>1</sup>
-            - The global FT integrates over the **entire** duration, averaging away time localization<sup>2</sup>
-            - **Time-shift invariance of FT magnitude**<sup>2</sup>:
+            - Speech is **non-stationary**: pitch, formants, and consonants evolve over tens of milliseconds
+            - The global FT integrates over the **entire** duration, averaging away time localization<sup>1</sup>
+            - **Time-shift invariance of FT magnitude**<sup>1</sup>:
               $$x(t - t_0) \\;\\xrightarrow{\\mathcal{F}}\\; e^{-j 2\\pi f t_0} X(f) \\quad \\Longrightarrow \\quad |X_{\\text{shifted}}(f)| = |X(f)|$$
             - **Consequence:** Global $|X(f)|$ reveals *which* frequencies occurred, but not **when** — preventing separation of time-varying speech and noise
-
-            ---
-            <small>
-            <sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III-A.<br/>
-            <sup>2</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), <em>Discrete-Time Signal Processing</em> (3rd ed.), Ch. 2 &amp; Ch. 10.
-            </small>
             """
         ),
+        refs="<sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), <em>Discrete-Time Signal Processing</em> (3rd ed.), Ch. 2 &amp; Ch. 10.",
     )
     slide_7_ft_limits
     return (slide_7_ft_limits,)
@@ -878,14 +891,12 @@ def _(mo, slide_frame):
             - **Time-frequency (T-F) grid:** Each bin $(k, n)$ localizes energy in both frequency index $k$ and time frame $n$
             - **Linearity:** The additive mixture remains additive in every T-F bin<sup>3</sup>:
               $$X(k, n) = S(k, n) + N(k, n)$$
-
-            ---
-            <small>
-            <sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), Ch. 10.3.<br/>
-            <sup>2</sup> J. B. Allen (1977), <em>Short term spectral analysis, synthesis, and modification by DFT</em>, IEEE TASSP 25(3), 235–238.<br/>
-            <sup>3</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III-A.
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), Ch. 10.3. &nbsp;"
+            "<sup>2</sup> J. B. Allen (1977), <em>Short term spectral analysis, synthesis, and modification by DFT</em>, IEEE TASSP 25(3), 235–238.<br/>"
+            "<sup>3</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III-A."
         ),
     )
     slide_8_stft
@@ -906,14 +917,12 @@ def _(mo, slide_frame):
               - **Long window** $\\to$ sharp frequency resolution, blurry time (approaching global FT)
             - **Choice of window — Hann window**<sup>1,2</sup>: Smoothly tapers frame edges to zero, suppressing spectral leakage compared to a hard rectangular cut
             - **Speech sweet spot:** **$20\\text{ ms}$ window** with $10\\text{ ms}$ frame shift (Wang et al., 2014)<sup>3</sup>
-
-            ---
-            <small>
-            <sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), Ch. 10.3.<br/>
-            <sup>2</sup> J. B. Allen (1977), IEEE TASSP 25(3), 235–238.<br/>
-            <sup>3</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III-A.
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> A. V. Oppenheim &amp; R. W. Schafer (2010), Ch. 10.3. &nbsp;"
+            "<sup>2</sup> J. B. Allen (1977), IEEE TASSP 25(3), 235–238.<br/>"
+            "<sup>3</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III-A."
         ),
     )
     slide_9_stft_tradeoff
@@ -922,6 +931,7 @@ def _(mo, slide_frame):
 
 @app.cell
 def _(
+    btn_play_sig2,
     btn_stft_preset_full,
     btn_stft_preset_paper,
     btn_stft_preset_period,
@@ -930,9 +940,9 @@ def _(
     btn_stft_tog_850,
     btn_stft_tog_speech,
     engine,
+    fig_to_img,
     get_ui_bump,
     mo,
-    play_button_widget,
     shared_state_token,
     slide_frame,
     status_dot,
@@ -947,12 +957,8 @@ def _(
         win_ms=float(win_slider.value),
         tau_sec=float(tau_slider.value),
     )
-    fig_2, _ = engine.render_slide_2(figsize=(8.4, 4.4))
-    _play_sig2 = play_button_widget(
-        engine.sig_part2_curr,
-        engine.fs,
-        label="▶ Play Signal",
-    )
+    _fig_2_raw, _ = engine.render_slide_2(figsize=(8.8, 4.15))
+    fig_2 = fig_to_img(_fig_2_raw, max_height_px=425)
 
     _sidebar_2 = mo.vstack(
         [
@@ -972,7 +978,7 @@ def _(
                 ],
                 align="center",
                 justify="start",
-                gap=0.25,
+                gap=0.2,
             ),
             mo.hstack(
                 [
@@ -983,12 +989,12 @@ def _(
                 ],
                 align="center",
                 justify="start",
-                gap=0.25,
+                gap=0.2,
             ),
-            _play_sig2,
+            btn_play_sig2,
         ],
-        gap=0.25,
-    )
+        gap=0.18,
+    ).style({"font-size": "0.80rem"})
 
     slide_10_stft_demo = slide_frame(
         "Time-Frequency Representation",
@@ -996,9 +1002,9 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: STFT Sliding Window & T-F Resolution"),
-                mo.hstack([fig_2, _sidebar_2], widths=[3.4, 1], align="start", gap=0.6),
+                mo.hstack([fig_2, _sidebar_2], widths=[3.6, 1], align="start", gap=0.45),
             ],
-            gap=0.2,
+            gap=0.12,
         ),
     )
     slide_10_stft_demo
@@ -1020,13 +1026,11 @@ def _(mo, slide_frame):
             - **Bridge to practical separation (Supervised Learning)**<sup>2</sup>:
               - During **training**, clean $S$ and $N$ define the ideal target mask $M(k,n)$
               - A **neural network** learns to predict $\\hat{M}(k,n)$ from mixture features alone for real-world separation
-
-            ---
-            <small>
-            <sup>1</sup> D. Wang &amp; G. J. Brown, Eds. (2006), <em>Computational Auditory Scene Analysis</em>, Wiley-IEEE Press.<br/>
-            <sup>2</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–II.
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> D. Wang &amp; G. J. Brown, Eds. (2006), <em>Computational Auditory Scene Analysis</em>, Wiley-IEEE Press.<br/>"
+            "<sup>2</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. I–II."
         ),
     )
     slide_11_masking
@@ -1046,14 +1050,12 @@ def _(mo, slide_frame):
               $$\\mathrm{IBM}(k, n) = \\begin{cases} 1, & \\mathrm{SNR}_{\\text{dB}}(k, n) \\ge \\mathrm{LC} \\\\ 0, & \\text{otherwise} \\end{cases} \\qquad (\\text{typically } \\mathrm{LC} = 0\\text{ dB})$$
             - **Strength:** Preserves speech-dominated T-F patterns $\\to$ large **intelligibility** gains<sup>2</sup>
             - **Trade-off:** Hard $\\{0,1\\}$ gating ignores degree of dominance and causes **musical noise** or speech dropout at very low SNR<sup>3</sup>
-
-            ---
-            <small>
-            <sup>1</sup> D. Wang (2005), <em>Speech Separation by Humans and Machines</em>, pp. 181–197. &nbsp;
-            <sup>2</sup> D. S. Brungart et al. (2006), JASA 120(6), 4007–4018.<br/>
-            <sup>3</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. II-A (Eq. 2).
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> D. Wang (2005), <em>Speech Separation by Humans and Machines</em>, pp. 181–197. &nbsp;"
+            "<sup>2</sup> D. S. Brungart et al. (2006), JASA 120(6), 4007–4018.<br/>"
+            "<sup>3</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. II-A (Eq. 2)."
         ),
     )
     slide_12_ibm
@@ -1082,7 +1084,7 @@ def _(
         beta=float(beta_slider.value),
     )
     _panels_ibm = engine.render_mask_panels(mode="ibm")
-    _grid_ibm = clickable_2x2_grid(_panels_ibm, engine.fs, height_px=475)
+    _grid_ibm = clickable_2x2_grid(_panels_ibm, engine.fs, height_px=415)
 
     _sidebar_ibm = mo.vstack(
         [
@@ -1095,8 +1097,8 @@ def _(
             btn_preset_ibm_fails,
             mo.md("<small><em>Click any spectrogram to play audio.</em></small>"),
         ],
-        gap=0.3,
-    )
+        gap=0.2,
+    ).style({"font-size": "0.80rem"})
 
     slide_13_ibm_demo = slide_frame(
         "Time-Frequency Masking",
@@ -1104,9 +1106,9 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: Ideal Binary Mask (IBM)"),
-                mo.hstack([_grid_ibm, _sidebar_ibm], widths=[3.4, 1], align="start", gap=0.6),
+                mo.hstack([_grid_ibm, _sidebar_ibm], widths=[3.6, 1], align="start", gap=0.45),
             ],
-            gap=0.15,
+            gap=0.1,
         ),
     )
     slide_13_ibm_demo
@@ -1127,13 +1129,11 @@ def _(mo, slide_frame):
               $$\\mathrm{IRM}(k, n) = \\left(\\frac{|S(k, n)|^2}{|S(k, n)|^2 + |N(k, n)|^2}\\right)^{\\beta}$$
             - **How it behaves:** Speech-dominated bins $\\to \\approx 1$; noise-dominated bins $\\to \\approx 0$; mixed bins receive a **proportional gain** tuned by $\\beta$ (empirically optimal at **$\\beta = 0.5$** for amplitudes)<sup>2</sup>
             - **Advantage:** Avoids abrupt gating (musical noise) and retains weak speech energy even under heavy noise<sup>2</sup>
-
-            ---
-            <small>
-            <sup>1</sup> S. Srinivasan, N. Roman, &amp; D. Wang (2006), <em>Speech Communication</em> 48(11), 1486–1501.<br/>
-            <sup>2</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. II-C (Eq. 3).
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> S. Srinivasan, N. Roman, &amp; D. Wang (2006), <em>Speech Communication</em> 48(11), 1486–1501.<br/>"
+            "<sup>2</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. II-C (Eq. 3)."
         ),
     )
     slide_14_irm
@@ -1162,7 +1162,7 @@ def _(
         beta=float(beta_slider.value),
     )
     _panels_irm = engine.render_mask_panels(mode="irm")
-    _grid_irm = clickable_2x2_grid(_panels_irm, engine.fs, height_px=475)
+    _grid_irm = clickable_2x2_grid(_panels_irm, engine.fs, height_px=415)
 
     _sidebar_irm = mo.vstack(
         [
@@ -1175,8 +1175,8 @@ def _(
             btn_preset_ibm_fails,
             mo.md("<small><em>Click any spectrogram to play audio.</em></small>"),
         ],
-        gap=0.3,
-    )
+        gap=0.2,
+    ).style({"font-size": "0.80rem"})
 
     slide_15_irm_demo = slide_frame(
         "Time-Frequency Masking",
@@ -1184,9 +1184,9 @@ def _(
         mo.vstack(
             [
                 mo.md("### Demo: Ideal Ratio Mask (IRM)"),
-                mo.hstack([_grid_irm, _sidebar_irm], widths=[3.4, 1], align="start", gap=0.6),
+                mo.hstack([_grid_irm, _sidebar_irm], widths=[3.6, 1], align="start", gap=0.45),
             ],
-            gap=0.15,
+            gap=0.1,
         ),
     )
     slide_15_irm_demo
@@ -1202,7 +1202,7 @@ def _(mo, slide_frame):
             """
             ## Empirical Findings: Our Demo Evaluation
 
-            - Under heavy noise — especially on short utterances (`speech`, 0.82 s) whose consonant energy falls below `0 dB` local SNR — **IBM (`LC=0`) zeroes out 91–99% of bins and loses intelligibility**, while **IRM (`β=0.5`) recovers intelligible speech**:
+            - Under heavy noise — especially on short utterances (`speech`, 0.82 s) whose consonant energy falls below `0 dB` local SNR — **IBM (`LC=0`) zeroes out 91–99% of bins**, while **IRM (`β=0.5`) recovers intelligible speech**:
 
             | Demo Condition | Signal | Clean-Ref SNR | STOI<sup>1</sup> | PESQ (WB)<sup>2</sup> | Mask Activity |
             |---|---|---:|---:|---:|---:|
@@ -1213,13 +1213,11 @@ def _(mo, slide_frame):
             | **`IBM Fails`** (`speech` 0.82 s + SSN, `−20.2 dB`) | **IRM** (`β=0.5`) | `−0.1 dB` | **`0.93`** | **`1.67`** | `0.06` mean |
 
             - **Key insight:** Higher clean-ref SNR does **not** guarantee higher intelligibility — IBM scores slightly higher SNR while collapsing in STOI & PESQ
-
-            ---
-            <small>
-            <sup>1</sup> C. H. Taal et al. (2011), IEEE TASLP 19(7), 2125–2136 (STOI $\\in [0,1]$). &nbsp;
-            <sup>2</sup> A. W. Rix et al. (2001), ICASSP (ITU-T P.862.2 wideband PESQ, 16 kHz).
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> C. H. Taal et al. (2011), IEEE TASLP 19(7), 2125–2136 (STOI ∈ [0, 1]). &nbsp;"
+            "<sup>2</sup> A. W. Rix et al. (2001), ICASSP (ITU-T P.862.2 wideband PESQ, 16 kHz)."
         ),
     )
     slide_16_demo_findings
@@ -1240,14 +1238,12 @@ def _(mo, slide_frame):
             - **Main conclusions:**
               1. **Masking targets (IRM, FFT-MASK) outperform direct spectral targets (FFT-MAG, GF-POW)** — bounded mixture-relative gains are easier to learn and more robust to prediction errors<sup>1</sup>
               2. **IRM achieves the best overall balance:** matches or exceeds IBM on intelligibility (STOI), closes IBM's quality gap (PESQ), and generalizes well to unseen noises<sup>1</sup>
-
-            ---
-            <small>
-            <sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III–IV.<br/>
-            <sup>2</sup> C. H. Taal et al. (2011), IEEE TASLP 19(7). &nbsp;
-            <sup>3</sup> A. W. Rix et al. (2001), ICASSP.
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. III–IV.<br/>"
+            "<sup>2</sup> C. H. Taal et al. (2011), IEEE TASLP 19(7). &nbsp;"
+            "<sup>3</sup> A. W. Rix et al. (2001), ICASSP."
         ),
     )
     slide_17_paper_findings
@@ -1269,13 +1265,11 @@ def _(mo, slide_frame):
               1. **STFT** exposes local time-frequency structure that global FT hides
               2. **IBM** preserves speech patterns for intelligibility, but suffers hard-gating dropout under heavy noise<sup>1</sup>
               3. **IRM** ($\\beta = 0.5$) provides smooth attenuation, stays intelligible at extreme noise, and is a superior DNN target<sup>1</sup>
-
-            ---
-            <small>
-            <sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. V. &nbsp;
-            <sup>2</sup> D. S. Williamson, Y. Wang, &amp; D. Wang (2016), IEEE/ACM TASLP 24(3), 483–492 (cIRM).
-            </small>
             """
+        ),
+        refs=(
+            "<sup>1</sup> Y. Wang, A. Narayanan, &amp; D. Wang (2014), IEEE/ACM TASLP 22(12), Sec. V. &nbsp;"
+            "<sup>2</sup> D. S. Williamson, Y. Wang, &amp; D. Wang (2016), IEEE/ACM TASLP 24(3), 483–492 (cIRM)."
         ),
     )
     slide_18_outlook
