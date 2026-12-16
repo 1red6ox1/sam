@@ -737,11 +737,10 @@ def _(mo, slide_frame):
             """
             ## Content
 
-            - **Motivation & Scope** - The cocktail party problem and the oracle setting
-
-            **PART I:** Toolset
-            1. **Fourier Analysis** - Decomposing a signal into frequency components (FT)
-            2. **Time-Frequency Representation** - Recovering *when* frequencies occur (STFT)
+            **PART I:** Problem & Toolset
+            1. **Motivation & Scope** - The cocktail party problem and the oracle setting
+            2. **Fourier Analysis** - Decomposing a signal into frequency components (FT)
+            3. **Time-Frequency Representation** - Recovering *when* frequencies occur (STFT)
 
             **PART II:** Speech Separation
             1. **Time-Frequency Masking** - General separation technique, IBM (binary) & IRM (ratio)
