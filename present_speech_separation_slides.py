@@ -85,7 +85,7 @@ def _():
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return f"data:audio/wav;base64,{b64}"
 
-    def clickable_2x2_grid(panels, fs: int, height_px: int = 415):
+    def clickable_2x2_grid(panels, fs: int, height_css: str = "calc(100vh - 155px)"):
         tiles_html = []
         for idx, (tag, png_bytes, audio_sig) in enumerate(panels):
             img_b64 = base64.b64encode(png_bytes).decode("ascii")
@@ -121,7 +121,7 @@ def _():
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 5px;
+    gap: 6px;
     width: 100%;
     height: 100%;
     padding: 2px;
@@ -156,11 +156,11 @@ def _():
   }}
   .badge {{
     position: absolute;
-    bottom: 4px;
-    right: 5px;
-    font-size: 9.5px;
+    bottom: 5px;
+    right: 6px;
+    font-size: 10px;
     font-weight: 600;
-    padding: 1px 5px;
+    padding: 2px 6px;
     border-radius: 4px;
     background: rgba(46, 52, 64, 0.72);
     color: #ffffff;
@@ -219,52 +219,57 @@ def _():
   </script>
 </body>
 </html>"""
-        return mo.iframe(doc, width="100%", height=f"{height_px}px")
+        return mo.iframe(doc, width="100%", height="100%").style(
+            {"height": height_css, "min-height": "400px", "width": "100%"}
+        )
 
     def status_dot(active: bool) -> str:
         return "🟢" if active else "⚪"
 
-    def fig_to_img(fig, max_height_px: int = 390):
+    def fig_to_img(fig, max_height_css: str = "calc(100vh - 205px)"):
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", dpi=125)
+        fig.savefig(buf, format="png", dpi=130)
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         return mo.Html(
             f'<img src="data:image/png;base64,{b64}" '
-            f'style="width:100%;max-height:{max_height_px}px;object-fit:contain;display:block;" />'
+            f'style="width:100%;max-height:{max_height_css};object-fit:contain;display:block;" />'
         )
 
     _SLIDE_CSS = """
     <style>
-      .reveal .slides section h2, .sam-slide-root h2 {
-        margin: 0.12rem 0 0.5rem 0 !important;
-        font-size: 1.4rem !important;
+      .mo-slides-theme .swiper-slide h2 {
+        margin: 0.35rem 0 0.85rem 0 !important;
+        font-size: 1.85rem !important;
         line-height: 1.24 !important;
       }
-      .reveal .slides section h3, .sam-slide-root h3 {
-        margin: 0.04rem 0 0.3rem 0 !important;
-        font-size: 1.08rem !important;
-        line-height: 1.2 !important;
+      .mo-slides-theme .swiper-slide h3 {
+        margin: 0.05rem 0 0.35rem 0 !important;
+        font-size: 1.22rem !important;
+        line-height: 1.22 !important;
       }
-      .reveal .slides section p, .reveal .slides section li,
-      .sam-slide-root p, .sam-slide-root li {
-        margin-top: 0.2rem !important;
-        margin-bottom: 0.2rem !important;
-        font-size: 0.92rem !important;
-        line-height: 1.38 !important;
+      .mo-slides-theme .swiper-slide p,
+      .mo-slides-theme .swiper-slide li {
+        margin-top: 0.36rem !important;
+        margin-bottom: 0.36rem !important;
+        font-size: 1.14rem !important;
+        line-height: 1.5 !important;
       }
-      .reveal .slides section ul, .reveal .slides section ol {
-        margin-top: 0.18rem !important;
-        margin-bottom: 0.3rem !important;
+      .mo-slides-theme .swiper-slide ul,
+      .mo-slides-theme .swiper-slide ol {
+        margin-top: 0.25rem !important;
+        margin-bottom: 0.45rem !important;
       }
-      .reveal .slides section .katex-display {
-        margin: 0.36rem 0 !important;
+      .mo-slides-theme .swiper-slide .katex-display {
+        margin: 0.72rem 0 !important;
+        font-size: 1.14em !important;
       }
-      .reveal .slides section table {
-        margin: 0.3rem 0 !important;
-        font-size: 0.78rem !important;
+      .mo-slides-theme .swiper-slide table {
+        margin: 0.55rem 0 !important;
+        font-size: 0.94rem !important;
       }
-      .reveal .slides section th, .reveal .slides section td {
-        padding: 0.22rem 0.45rem !important;
+      .mo-slides-theme .swiper-slide th,
+      .mo-slides-theme .swiper-slide td {
+        padding: 0.36rem 0.65rem !important;
       }
     </style>
     """
@@ -273,39 +278,39 @@ def _():
         header = mo.Html(
             f"""{_SLIDE_CSS}
             <div style="display:flex;justify-content:space-between;align-items:center;
-                        border-bottom:1px solid #d8dee9;padding:0 0 4px 0;margin-bottom:2px;
-                        font-size:0.76rem;color:#4c566a;letter-spacing:0.04em;">
+                        border-bottom:1px solid #d8dee9;padding:0 0 5px 0;margin-bottom:4px;
+                        font-size:0.82rem;color:#4c566a;letter-spacing:0.04em;">
                 <span style="font-weight:600;text-transform:uppercase;">{section}</span>
                 <span style="font-weight:600;font-variant-numeric:tabular-nums;">{slide_num} / {TOTAL_SLIDES}</span>
             </div>
             """
         )
-        top_group = mo.vstack([header, content], gap=0.15)
+        top_group = mo.vstack([header, content], gap=0.2)
         footer_html = (
             f"""
-            <div style="border-top:1px solid #d8dee9;padding-top:5px;
-                        font-size:0.72rem;line-height:1.3;color:#5c6773;">
+            <div style="border-top:1px solid #d8dee9;padding:6px 0 6px 0;
+                        font-size:0.78rem;line-height:1.36;color:#5c6773;">
                 {refs}
             </div>
             """
             if refs
             else """
-            <div style="border-top:1px solid #d8dee9;height:4px;"></div>
+            <div style="border-top:1px solid #d8dee9;padding:6px 0 10px 0;min-height:18px;"></div>
             """
         )
         return mo.vstack(
             [top_group, mo.Html(footer_html)],
             justify="space-between",
-            gap=0.15,
+            gap=0.2,
         ).style(
             {
-                "height": "calc(100vh - 76px)",
-                "min-height": "480px",
-                "max-height": "600px",
+                "height": "calc(100vh - 52px)",
+                "min-height": "500px",
                 "display": "flex",
                 "flex-direction": "column",
                 "overflow": "hidden",
                 "box-sizing": "border-box",
+                "padding-bottom": "6px",
             }
         )
 
@@ -664,11 +669,11 @@ def _(mo, slide_frame):
         mo.Html(
             """
             <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-                        padding:4.5rem 0.5rem 0 0.5rem;">
-                <h1 style="font-size:2.1rem;line-height:1.2;margin-bottom:0.65rem;">
+                        padding:16vh 0.5rem 0 0.5rem;">
+                <h1 style="font-size:2.55rem;line-height:1.18;margin-bottom:0.85rem;">
                     Supervised Speech Separation via Time-Frequency Masking
                 </h1>
-                <h3 style="font-weight:400;color:#4c566a;font-size:1.18rem;margin:0;">
+                <h3 style="font-weight:400;color:#4c566a;font-size:1.35rem;margin:0;">
                     From Fourier Analysis to Ideal Binary &amp; Ratio Masks (IBM &amp; IRM)
                 </h3>
             </div>
@@ -804,7 +809,10 @@ def _(
         engine.shift_times_sec,
         False,
     )
-    fig_1a = fig_to_img(engine.render_slide_1a(figsize=(9.2, 4.0)), max_height_px=380)
+    fig_1a = fig_to_img(
+        engine.render_slide_1a(figsize=(9.2, 4.15)),
+        max_height_css="calc(100vh - 210px)",
+    )
 
     _left_1a = mo.vstack([fig_1a, probe_slider], gap=0.2)
 
@@ -957,8 +965,8 @@ def _(
         win_ms=float(win_slider.value),
         tau_sec=float(tau_slider.value),
     )
-    _fig_2_raw, _ = engine.render_slide_2(figsize=(8.8, 4.15))
-    fig_2 = fig_to_img(_fig_2_raw, max_height_px=425)
+    _fig_2_raw, _ = engine.render_slide_2(figsize=(8.8, 4.25))
+    fig_2 = fig_to_img(_fig_2_raw, max_height_css="calc(100vh - 155px)")
 
     _sidebar_2 = mo.vstack(
         [
@@ -1084,7 +1092,7 @@ def _(
         beta=float(beta_slider.value),
     )
     _panels_ibm = engine.render_mask_panels(mode="ibm")
-    _grid_ibm = clickable_2x2_grid(_panels_ibm, engine.fs, height_px=415)
+    _grid_ibm = clickable_2x2_grid(_panels_ibm, engine.fs, height_css="calc(100vh - 160px)")
 
     _sidebar_ibm = mo.vstack(
         [
@@ -1162,7 +1170,7 @@ def _(
         beta=float(beta_slider.value),
     )
     _panels_irm = engine.render_mask_panels(mode="irm")
-    _grid_irm = clickable_2x2_grid(_panels_irm, engine.fs, height_px=415)
+    _grid_irm = clickable_2x2_grid(_panels_irm, engine.fs, height_css="calc(100vh - 160px)")
 
     _sidebar_irm = mo.vstack(
         [
